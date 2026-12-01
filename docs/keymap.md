@@ -134,7 +134,8 @@ modifier itself — e.g. "plain = focus, +shift = move window, +ctrl = move to
 display")*
 
 **Reserved by macOS — never bind:** `cmd+tab`, `cmd+space`, `ctrl+↑`,
-`ctrl+←/→`, `cmd+shift+3/4/5`, `cmd+Q/W/H/M`. Check
+`ctrl+←/→`, `cmd+shift+3/4/5` (and their `+ctrl` clipboard variants; `4` is
+swapped, see the Keymap), `cmd+Q/W/H/M`. Check
 System Settings → Keyboard → Keyboard Shortcuts before claiming anything else.
 
 ---
@@ -152,6 +153,7 @@ binding, no exceptions. Machine-readable counterpart:
 | `caps+shift+h/j/k/l` | select ← ↓ ↑ → | 1 | Hammerspoon | nav — free; modifiers pass through with fn stripped |
 | `caps+alt+h/l` | word ← → | 1 | Hammerspoon | nav — free, same mechanism |
 | `caps+space` | cycle input source (next, one direction) | 1 | Hammerspoon | **done** — re-emits hyper+space; OS shortcut holds the layout list |
+| `cmd+shift+4` / `ctrl+cmd+shift+4` | region screenshot **to clipboard** / to file (swapped from the macOS default, where plain saves a file) | — | macOS Keyboard Shortcuts (rows 31 / 30) | **done** (2026-12-01) — README step 3.4; copying is the common case and the `ctrl` chord is awkward |
 | `caps+Return` | toggle the overlay panel | 1 | Hammerspoon → overlay app | **spike** (2026-11-08) — re-emits hyper+Return, which `overlay/` registers as a Carbon hotkey (no permissions needed). Bound on `padenter`: macOS delivers fn+Return as keypad Enter (keycode 76), so a `return` binding never matches |
 | `` cmd+` `` (key left of 1: keycode 50 ANSI, 10 ISO; both bound) | cycle the frontmost app's windows across spaces/displays, MRU, **like cmd+tab**: each press selects, releasing cmd switches once; a quick tap toggles to the last window; holding (`overlayDelay`, 0.3 s) or a 2nd press shows a glass-style list (the revealing press does not move the selection) (title, desktop) with the selection (a flat **system-accent** pill; text white or dark by WCAG contrast; accent and light/dark read on every draw) fixed at screen centre and the list sliding under it; the current window is selectable; `cmd+shift` reverses, Escape cancels | 2 | Hammerspoon `hs.hotkey` + `hs.canvas` | **PoC** (2026-10-25) — `modules/wincycle.lua`; `overlay = false` in `keymap.lua` gives the plain toggle |
 

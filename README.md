@@ -53,12 +53,18 @@ config look broken.
    not enough, a disabled row still swallows the chord. See
    `hammerspoon/DESIGN.md`, Open questions, for how to clear it properly via
    `defaults`.
+4. **Keyboard → Keyboard Shortcuts → Screenshots →**
+   "Copy picture of selected area to the clipboard" = `⇧⌘4`, and
+   "Save picture of selected area as a file" = `⌃⇧⌘4`. Swap them in that
+   order, so no two rows hold `⇧⌘4` at once. `defaults` values:
+   `docs/backlog.md` › macOS defaults module.
 
 ### 4. Verify
 
 - `caps+h/j/k/l` → arrows, on **both** keyboards
 - tap `caps` alone → Escape (try it in vim)
 - `caps+space` → cycles input source
+- `⇧⌘4` → drag a region, then paste it somewhere: it is on the clipboard
 - edit a comment in `hammerspoon/config/keymap.lua` → Hammerspoon reloads
 - a brief "Hammerspoon config loaded" alert appears on each reload
 - `.live/status.json` → `watching` names the directory being watched: it must

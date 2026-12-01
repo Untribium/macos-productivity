@@ -66,6 +66,12 @@ To probe before automating (README §3 is manual until then):
   `activateSettings -u`; no logout. **Write the values as typed XML**
   (`<true/>`, `<integer>`): the `{enabled = 1; …}` form stores strings,
   which macOS silently ignores.
+- **Screenshot region swap (README step 4).** Applied 2026-12-01 on this
+  machine: row 31 (copy selection to clipboard) = `(52, 21, 1179648)`, `⇧⌘4`;
+  row 30 (save selection to file) = `(52, 21, 1441792)`, `⌃⇧⌘4`; both
+  enabled, typed XML, then `activateSettings -u`. The rows were absent before
+  (macOS defaults). The `{enabled = 1; …}` form was tried first and did store
+  strings, confirmed with `plutil -extract AppleSymbolicHotKeys.31 xml1`.
 - **Reduce Motion: cannot be scripted.** `com.apple.universalaccess` refuses
   writes. The module can check it and open Accessibility → Display.
 
