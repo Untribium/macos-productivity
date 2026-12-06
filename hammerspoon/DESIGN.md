@@ -204,7 +204,17 @@ judging what is on screen still need a person. There is deliberately
   in `keymap.lua` and sit commented out there awaiting a decision and a `docs/keymap.md` › Keymap row.
 - `hs.eventtap` reliability: macOS can disable an event tap under load or after a
   timeout. Watchdog and wake-watcher are in the config from day one; watch
-  whether they actually fire in practice.
+  whether they actually fire in practice. **They do (2026-11-28):** anything
+  that blocks Hammerspoon's main thread also blocks the fn tap, which sees
+  every key. The cause found was `hs.window.filter`, now removed (Decision log
+  2026-11-28). Any synchronous AX call in a callback can do the same: the
+  remaining ones are `wincycle`'s per-app observers. In the week after the
+  fix the tap was switched off twice (23 times the day before), and stalls of
+  1–3 s remained, almost all with two particular apps in front: likely those
+  observers. **Open:** confirm, and if so make the observer callback cheaper
+  or skip those apps. If "tap disabled — restarting" shows up in
+  `.live/log.txt` again, measure main-thread stalls the same way
+  (`docs/verification/2026-11-28-key-lag-window-filter.md`).
 
 **Window ops — which modifier? (undecided)**
 
@@ -236,7 +246,8 @@ judging what is on screen still need a person. There is deliberately
 - **Decided scope:**
   - **MRU order.** Each press goes to the app's most recently used other
     window. The cache already holds handles; each entry gains a last-focused
-    time, updated from focus events.
+    time, updated from focus events. **Revised 2026-11-28:** updated from
+    `` cmd+` `` commits only (Decision log 2026-11-28).
   - **Minimized windows ignored** for now. Adapt if it matters in practice.
   - **Full-screen spaces out of scope.** The user never uses full screen.
 - **Mechanism, from the re-verified findings** (`docs/attic/README.md` table,
@@ -520,6 +531,7 @@ dropped, read the files.
 | 2026-10-25 | **Exception to the `cmd` "do not take" row:** the key left of `1` (with `cmd`, and `cmd+shift` for reverse) is taken for window cycling, bound by **keycode**, not character | It replaces macOS's own window-cycling shortcut on the same key, so no app binding is lost. Keycodes are layout-independent, so switching CH/US input does not move the binding. Characters are not: `` ` `` lives on different physical keys per layout and per ISO/ANSI hardware. | Binding by character (`hs.hotkey` with `` "`" ``); a new chord elsewhere just for the 60% before the keycode probe has run |
 | 2026-10-25 | **Partial revision of "no switcher or overlay":** window cycling switches **on cmd release** (cmd+tab model), and shows an overlay from the second press or after 0.3 s held. A quick tap still toggles with no overlay. Behind `overlay` in `keymap.lua` | With 5–7 windows of one app, stepping by focusing each window switched spaces on every press, which was slow and disorienting. Selecting without switching and switching once on release fixes that. A quick tap is unaffected. The overlay is `hs.canvas` styled after Liquid Glass but cannot blur (no Screen Recording). Still per-app only, not a system-wide switcher. | Focusing on every press; switching on the first press, then overlaying (two space switches); window thumbnails (need Screen Recording); a system-wide switcher (still out) |
 | 2026-11-08 | **`SETUP.md` split by component.** Layer ownership, namespace and keymap → `docs/keymap.md`, shared by all components; the rest → `hammerspoon/DESIGN.md`. Standing rules for sessions → `CLAUDE.md`. §0's Cowork workflow and the project-knowledge mirror procedure dropped, as was §10 (the config embedded verbatim) | A second component (`overlay/`, native Swift) binds into the same keyboard namespace, so the keyboard contract can no longer live inside one component's doc. Sessions now mostly run natively and read the files directly, and Claude Desktop projects can sync the repo from GitHub, so a hand-synced mirror and a 900-line code copy only add drift. | A single repo-wide `SETUP.md`; per-component copies of the keymap; keeping the mirror sync step |
+| 2026-11-28 | **No `hs.window.filter` anywhere in the config.** `wincycle` caches from its space watcher, per-app AX observers and each press; its MRU order counts `` cmd+` `` commits only, not focus changed by clicking or cmd+tab. `citrixsignin` watches its one app with an app watcher and a single AX observer | On flurry, the filter's `hs.uielement` watchers blocked Hammerspoon's main thread for 1.7–3.9 s at a time (synchronous AX queries to a busy app, about 1.2 s each). The fn tap runs on that thread and sees every key, so keys lagged, and macOS switched the tap off and dropped them (23 watchdog restarts in one day). The watchers are shared and cover every app, so one filter scoped to one app keeps them all running. With no filter active: no stall over 150 ms in 48 app switches (`docs/verification/2026-11-28-key-lag-window-filter.md`). MRU from other focus changes was the filter's only unique contribution, and the user does not need it | `hs.window.filter` for any purpose, including a filter scoped to one app; MRU updated from focus events |
 
 ---
 

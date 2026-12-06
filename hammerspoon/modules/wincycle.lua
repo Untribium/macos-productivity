@@ -7,14 +7,19 @@
 -- space-filters kAXWindows). But a handle seen once keeps working off-space,
 -- and focus() on it switches to its space. So windows are cached as they
 -- become reachable, from three sources:
---   1. a window filter: windows on visible spaces, plus each app's
---      focused/main window, which AppKit reports on any space
---   2. a space watcher: everything visible after each space change
---   3. per-app AX observers (added when an app is first activated):
+--   1. a space watcher: everything visible at load and after each space change
+--   2. per-app AX observers (added when an app is first activated):
 --      AXTitleChanged etc. hand over off-space windows whenever they change
+--   3. each press: the app's windows, plus its focused/main window, which
+--      AppKit reports on any space
+-- No hs.window.filter: its watchers stalled the main thread, and with it the
+-- fn tap (hammerspoon/DESIGN.md, Decision log 2026-11-28).
 --
--- Liveness: hs.spaces.windowSpaces(id) is empty for a closed window, and the
--- window filter misses off-space closes, so entries are pruned on every press.
+-- MRU counts cmd+` commits only; focus changed any other way does not reorder.
+--
+-- Liveness: hs.spaces.windowSpaces(id) is empty for a closed window, and AX
+-- destroy notifications cannot be resolved to one, so entries are pruned on
+-- every press.
 -- An entry is admitted only once it has a space (new windows briefly have
 -- none).
 --
@@ -46,8 +51,8 @@ end
 
 local function spacesOf(id) return hs.spaces.windowSpaces(id) or {} end
 
--- Admit or refresh a window. `focused` bumps it to the front of MRU.
-local function touch(win, focused)
+-- Admit a window not yet cached.
+local function touch(win)
   if not win then return end
   local id = safe(win.id, win)
   if not id then return end
@@ -61,7 +66,6 @@ local function touch(win, focused)
     e = { win = win, pid = pid, app = safe(app.name, app) or "?", seen = 0 }
     cache[id] = e
   end
-  if focused and not cycle then e.seen = now() end
 end
 
 local function prune()
@@ -376,12 +380,6 @@ function M.start(spec)
   M.modal = hs.hotkey.modal.new()
   M.modal:bind({}, "escape", function() finish(true) end)
   M.modal:bind({ "cmd" }, "escape", function() finish(true) end)
-  M.wf = hs.window.filter.new(false):setDefaultFilter({})
-  M.wf:subscribe(hs.window.filter.windowFocused, function(w) touch(w, true) end)
-  M.wf:subscribe({ hs.window.filter.windowCreated, hs.window.filter.windowVisible,
-                   hs.window.filter.windowTitleChanged }, function(w) touch(w) end)
-  for _, w in ipairs(M.wf:getWindows()) do touch(w) end
-
   M.spaceWatcher = hs.spaces.watcher.new(function()
     M.settle = hs.timer.doAfter(0.3, seedVisible)
   end)
