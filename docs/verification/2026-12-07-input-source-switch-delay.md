@@ -41,6 +41,7 @@ Elimination, each run the same way in TextEdit:
 | TextEdit, IntelliJ, Webex | same delay in all three |
 | `⌃⌥⇧⌘Space` pressed by hand (no Hammerspoon in the path) | same delay |
 | Row 61 moved to `⌃Space` (macOS default, one modifier), pressed by hand; restored to `(32, 49, 1966080)` afterwards | same delay, so the chord is not the cause |
+| `⌃⌥⇧⌘Space` by hand again, after `1330139` removed `hs.window.filter` (whose stalls delayed the fn tap's key events, so key release order could have been the trigger) | same delay, so tap latency is not the cause |
 | Input menu in the menu bar, by mouse | instant |
 | ABC + Swiss German instead of the custom US (ISO-safe) | same delay |
 | Hammerspoon posts a synthetic cmd down/up 50 ms after `caps+space` | same delay |
