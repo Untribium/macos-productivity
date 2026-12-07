@@ -65,7 +65,8 @@ To probe before automating (README §3 is manual until then):
   `(32, 49, 1966080)` enabled, row 60 = `(65535, 65535, 0)` disabled, then
   `activateSettings -u`; no logout. **Write the values as typed XML**
   (`<true/>`, `<integer>`): the `{enabled = 1; …}` form stores strings,
-  which macOS silently ignores.
+  which macOS silently ignores. Since 2026-12-07 `caps+space` does not use
+  row 61; the module only needs to keep both rows off `⌃Space`.
 - **Screenshot region swap (README step 4).** Applied 2026-12-01 on this
   machine: row 31 (copy selection to clipboard) = `(52, 21, 1179648)`, `⇧⌘4`;
   row 30 (save selection to file) = `(52, 21, 1441792)`, `⌃⇧⌘4`; both

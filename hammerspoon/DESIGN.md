@@ -117,7 +117,7 @@ judging what is on screen still need a person. There is deliberately
 | Architecture / layer ownership | **done** (2026-08-30) | — | this document |
 | Nav layer (caps → Escape + arrows) | **done** (2026-08-30) | architecture | verified on both keyboards |
 | Config module structure | **done** (2026-08-30) | nav layer | loader / keymap / fnlayer; the code |
-| Input source switching | **done** (2026-08-30) | nav layer | `caps+space`; three layouts, one direction |
+| Input source switching | **done** (2026-08-30; mechanism revised 2026-12-07) | nav layer | `caps+space`; one direction, selects directly rather than via the OS shortcut |
 | Repo & Cowork workflow | **done** (2026-09-01) | config module structure | Install model. `bootstrap.sh` applied 2026-10-25; `~/.hammerspoon` now links into the repo |
 | Window moving & resizing (halves) | **next** | architecture | primary window use case. **First question is which modifier** — see Open questions |
 | Displays & multi-monitor | ready | architecture | must handle office/home monitor swap |
@@ -437,6 +437,28 @@ judging what is on screen still need a person. There is deliberately
     `activateSettings -u` to reload without logging out.
 - More generally: when a Keyboard Shortcuts binding misbehaves, read the plist
   before believing the pane.
+- **Superseded 2026-12-07:** `caps+space` no longer goes through the OS
+  shortcut (Decision log). On work-new the shortcut moved only the menu-bar
+  label, and the switch waited for the next modifier press
+  (`docs/verification/2026-12-07-input-source-switch-delay.md`). The trap
+  above still applies to anyone using the rows. Most likely the macOS 26 bug
+  reported online (links in the verification file).
+- **Open: the direct switch is provisional, and should go when it is no
+  longer needed.** Once work-new is on macOS 27, test the OS shortcut there
+  (row 61, pressed by hand, same Z/Y test). If it works, go back to the
+  standard mechanism and delete `modules/inputsource.lua`; that also clears
+  the Digital Guardian suspicion.
+- **Open: no fallback (user, 2026-12-07).** Both mechanisms depend on
+  Hammerspoon for something this basic: today `caps+space` is the only
+  hand-reachable switch, since row 61 sits on an unreachable chord, so with
+  Hammerspoon down only the Input menu is left. Preference: use the standard
+  macOS shortcut on a reachable chord, with Hammerspoon at most adding
+  `caps+space` on top. To be designed later, together with the item above.
+  - Against Hammerspoon: its tap sees nothing under **secure input**, so
+    `caps+space` does nothing in password fields, where a wrong layout hurts
+    most because the typing is hidden (and in Terminal with Secure Keyboard
+    Entry). Both mechanisms share this, since both start from the fn tap.
+  - For it: the direct switch needs no System Settings change at all.
 - **To investigate some day: layout switching is still a pain.** Two ideas:
   - **Automatic layout per app.** Is it feasible? Hammerspoon can see app
     activation, and `hs.keycodes` can read and set the current source, but
@@ -532,6 +554,7 @@ dropped, read the files.
 | 2026-10-25 | **Partial revision of "no switcher or overlay":** window cycling switches **on cmd release** (cmd+tab model), and shows an overlay from the second press or after 0.3 s held. A quick tap still toggles with no overlay. Behind `overlay` in `keymap.lua` | With 5–7 windows of one app, stepping by focusing each window switched spaces on every press, which was slow and disorienting. Selecting without switching and switching once on release fixes that. A quick tap is unaffected. The overlay is `hs.canvas` styled after Liquid Glass but cannot blur (no Screen Recording). Still per-app only, not a system-wide switcher. | Focusing on every press; switching on the first press, then overlaying (two space switches); window thumbnails (need Screen Recording); a system-wide switcher (still out) |
 | 2026-11-08 | **`SETUP.md` split by component.** Layer ownership, namespace and keymap → `docs/keymap.md`, shared by all components; the rest → `hammerspoon/DESIGN.md`. Standing rules for sessions → `CLAUDE.md`. §0's Cowork workflow and the project-knowledge mirror procedure dropped, as was §10 (the config embedded verbatim) | A second component (`overlay/`, native Swift) binds into the same keyboard namespace, so the keyboard contract can no longer live inside one component's doc. Sessions now mostly run natively and read the files directly, and Claude Desktop projects can sync the repo from GitHub, so a hand-synced mirror and a 900-line code copy only add drift. | A single repo-wide `SETUP.md`; per-component copies of the keymap; keeping the mirror sync step |
 | 2026-11-28 | **No `hs.window.filter` anywhere in the config.** `wincycle` caches from its space watcher, per-app AX observers and each press; its MRU order counts `` cmd+` `` commits only, not focus changed by clicking or cmd+tab. `citrixsignin` watches its one app with an app watcher and a single AX observer | On flurry, the filter's `hs.uielement` watchers blocked Hammerspoon's main thread for 1.7–3.9 s at a time (synchronous AX queries to a busy app, about 1.2 s each). The fn tap runs on that thread and sees every key, so keys lagged, and macOS switched the tap off and dropped them (23 watchdog restarts in one day). The watchers are shared and cover every app, so one filter scoped to one app keeps them all running. With no filter active: no stall over 150 ms in 48 app switches (`docs/verification/2026-11-28-key-lag-window-filter.md`). MRU from other focus changes was the filter's only unique contribution, and the user does not need it | `hs.window.filter` for any purpose, including a filter scoped to one app; MRU updated from focus events |
+| 2026-12-07 | **Partial revision of 2026-08-30 (`caps+space`):** it now selects the next enabled keyboard layout directly (`hs.keycodes.currentSourceID`, `modules/inputsource.lua`, an `action` spec) instead of re-emitting hyper+space for the OS shortcut. On every machine, not only work-new. **Provisional:** to be removed if macOS 27 fixes the shortcut on work-new, and revisited for a non-Hammerspoon fallback (Open questions, "Input source switching") | On work-new the OS shortcut, even pressed by hand and on plain `⌃Space` as well as hyper+space, only moved the menu-bar label; the switch committed at the next modifier press, and stopped responding after two presses. Apps, Hammerspoon, the custom layout and rows 60/61 were ruled out. Most likely the macOS 26 input-switching bug reported widely online (flurry on 27.0.1 does not show it); Digital Guardian's filtering tap is not ruled out. Neither is fixable without admin. Direct selection, like the Input menu, was instant (`docs/verification/2026-12-07-input-source-switch-delay.md`). One mechanism everywhere beats a per-machine switch. The layout list still comes from the system, so the 08-30 rule against a list in the config stands. The IME objection to `setLayout` stays true but costs nothing: `layouts(true)` holds keyboard layouts only, and no IME is in use | The OS "Select next source" shortcut as `caps+space`'s mechanism; flushing it with a synthetic modifier event (tried, no effect); a per-machine choice of mechanism |
 
 ---
 
@@ -557,7 +580,8 @@ what Hammerspoon reads; the arrow is the symlink `bootstrap.sh` creates.
 | *(not in repo)* | — | `~/.hammerspoon/Spoons/` | Hammerspoon's own; gitignored, left alone by bootstrap |
 | *(GUI setting — not a file)* | README manual step 1 | System Settings → Keyboard → Modifier Keys, **per keyboard** | 0 |
 | *(GUI setting — not a file)* | README manual step 2 | Keyboard → "Press 🌐 key to" → **Do Nothing** | 0 — Escape depends on this |
-| *(GUI setting — not a file)* | README manual step 3 | Keyboard Shortcuts → Input Sources → "Select next source in Input menu" = `⌃⌥⇧⌘Space`, **and the "previous source" row cleared, not merely unchecked** | 0 — `caps+space` depends on this |
+| `inputsource.lua` | `hammerspoon/modules/inputsource.lua` | → `~/.hammerspoon/modules/` | 1 — `next()` for `caps+space`: selects the next enabled keyboard layout directly; no tap, no hotkey of its own |
+| *(GUI setting — not a file)* | README manual step 3 | Keyboard Shortcuts → Input Sources: **neither row on `⌃Space`** (IntelliJ); a row moved off it must be cleared, not merely unchecked | 0 — no longer needed by `caps+space` (2026-12-07); only frees `ctrl+space` |
 | *(firmware — not a file in this repo)* | — | Zeal60 VIA keymap | physical layout parity only |
 | `DefaultKeyBinding.dict` | *(not written)* | `~/Library/KeyBindings/` | *(only if the Control fallback is adopted)* |
 

@@ -47,12 +47,14 @@ config look broken.
 2. **Keyboard → "Press 🌐 key to" → Do Nothing.**
    Caps-tap→Escape depends on this: macOS only emits the synthetic keycode 179
    while it is set. If this reverts, Escape silently stops working.
-3. **Keyboard → Keyboard Shortcuts → Input Sources →**
-   "Select next source in Input menu" = `⌃⌥⇧⌘Space`,
-   **and clear the "Select the previous input source" row** — unchecking it is
-   not enough, a disabled row still swallows the chord. See
-   `hammerspoon/DESIGN.md`, Open questions, for how to clear it properly via
-   `defaults`.
+3. **Keyboard → Keyboard Shortcuts → Input Sources:** neither row may stay on
+   `⌃Space` (IntelliJ basic completion). Move "Select next source in Input
+   menu" off it (e.g. to `⌃⌥⇧⌘Space`) and **clear** "Select the previous input
+   source": unchecking it is not enough, a disabled row still swallows the
+   chord. See `hammerspoon/DESIGN.md`, Open questions, for how to clear it
+   properly via `defaults`. `caps+space` no longer uses these rows (it selects
+   the layout itself since 2026-12-07), so a machine already set up needs no
+   change.
 4. **Keyboard → Keyboard Shortcuts → Screenshots →**
    "Copy picture of selected area to the clipboard" = `⇧⌘4`, and
    "Save picture of selected area as a file" = `⌃⇧⌘4`. Swap them in that

@@ -24,13 +24,14 @@ return {
     k     = { key = "up"    },
     l     = { key = "right" },
 
-    -- input source cycle — re-emits the chord the OS shortcut sits on.
-    -- passthrough=false: the OS shortcut wants exactly hyper+space, not
-    -- hyper+whatever-else-you-were-holding. No layout list lives here.
-    space = { key = "space", mods = HYPER, passthrough = false },
+    -- input source cycle — selects the next enabled layout directly
+    -- (modules/inputsource.lua). Not the OS shortcut: on work-new it only
+    -- moved the menu-bar label (DESIGN.md, 2026-12-07). No layout list here.
+    space = { action = require("modules.inputsource").next },
 
     -- overlay toggle — re-emits hyper+Return, which the overlay app registers
-    -- as a Carbon hotkey (overlay/, SPIKE). Same pattern as space above.
+    -- as a Carbon hotkey (overlay/, SPIKE). passthrough=false: the hotkey
+    -- wants exactly hyper+Return, not hyper+whatever-else-you-were-holding.
     -- The source is padenter, not return: macOS turns fn+Return into keypad
     -- Enter (76) before the tap sees it (probe, 2026-11-08).
     padenter = { key = "return", mods = HYPER, passthrough = false },

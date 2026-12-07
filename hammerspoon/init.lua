@@ -8,8 +8,8 @@
 -- Manual System Settings steps this config depends on (README.md, step 3):
 --   1. Keyboard → Modifier Keys → Caps Lock = fn/Globe, set PER KEYBOARD
 --   2. Keyboard → "Press 🌐 key to" → Do Nothing        (Escape depends on this)
---   3. Keyboard Shortcuts → Input Sources → "Select next source in Input menu"
---      = ⌃⌥⇧⌘Space, and the "previous source" row CLEARED, not just unchecked
+--   3. Keyboard Shortcuts → Input Sources: both rows off ⌃Space (IntelliJ),
+--      cleared, not just unchecked. caps+space does not use them (2026-12-07)
 
 -- Auto-reload on config change.
 --
