@@ -242,6 +242,7 @@ disagree, this spec wins.
 - **MRK-8** Done or deleted tasks lose their marks.
 - **MRK-9** Marks are not part of undo.
 - **MRK-10** The status line shows the count ("3 marked").
+- **MRK-11** Marks remember the order they were made in (used by DONE-3).
 
 ---
 
@@ -378,19 +379,26 @@ disagree, this spec wins.
   - options: skip, 15m, 30m, 1h, 2h, half day (4h), full day (8h);
   - digits pick directly: `0` skip, `1` 15m, `2` 30m, `3` 1h, `4` 2h,
     `5` ½d, `6` 1d, shown next to each option;
-  - the selection starts on 15m, or on the task's logged time if it has one;
+  - the selection starts on **skip** (so `x` Return is "done, no time"), or
+    on the task's logged time if it has one;
   - Return picks the selection; Esc cancels (the task stays open).
 - **DONE-2** Picking marks the task done with that time ("skip": no time).
 - **DONE-3** **Several targets** (marks, or a heading) are asked **one by
-  one**, in board order:
-  - the menu stays open; its header names the current task ("Done · 2/3 ·
-    Prepare demo notes"), which is highlighted;
+  one**: marks in the **order they were marked** (MRK-11), a heading's tasks
+  in board order:
+  - the menu moves to **below the task being asked about**; the focus goes
+    there too (switching column if needed), so that task sits on the focus
+    line; the header shows the progress ("Done · 2/3");
+  - each task's selection starts as in DONE-1;
   - Return or a digit handles the current task and moves on;
   - Shift+Return or Shift+digit applies the choice to all remaining tasks;
   - Esc stops: handled tasks stay done, the rest stay open;
-  - the whole run is one undo step.
-- **DONE-4** `x` on a done task reopens it (no question); on a heading in
-  Done, reopens its done tasks.
+  - the whole run is one undo step;
+  - when the run ends (or is stopped), the focus goes back to where `x` was
+    pressed (or the next row there, NAV-6).
+- **DONE-4** `x` on a done task (or a heading in Done) **does nothing** and
+  says "Already done · L or t… reopens it". Reopening goes through `L`
+  (MOV-2) or a date (`t`+letter, DAT-11).
 - **DONE-5** There is no other way to log time (no `s` key).
 
 ---
@@ -621,7 +629,7 @@ In order, the first that applies:
 | `.` | repeat the last send, `x` or `dd` | SND-9 |
 | `H` `L` | one time group earlier / later, you go along | MOV-1 |
 | `J` `K` | move in the order (within the group) | MOV-5, MOV-9 |
-| `x` | done (asks time) / reopen | DONE-1 |
+| `x` | done (asks time) | DONE-1 |
 | `dd` | delete | DEL-1 |
 | `o` `O` | new task: own, below / in the group | GRP-1–3 |
 | `i` `A` `cc` | edit title | TXT-1 |

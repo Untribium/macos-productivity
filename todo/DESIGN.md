@@ -171,12 +171,14 @@ remaining variants are switches there and are listed under Open questions.
 ### Done and time
 
 - `x` marks done and asks for the time spent: 0 skip, 1 15m, 2 30m, 3 1h,
-  4 2h, 5 half day, 6 full day (digits shown next to the options). `x 3` is
-  "done, an hour".
-- **Several tasks** (marks, or a group heading) are asked **one by one**: the
-  header names the current task, which is highlighted. Return or a digit
-  handles it and moves on, `Shift+Return`/`Shift+digit` applies the choice to
-  all the rest, Esc stops (handled tasks stay done). One undo step.
+  4 2h, 5 half day, 6 full day (digits shown next to the options). It starts
+  on skip, so `x` Return is "done, no time" and `x 3` "done, an hour".
+- **Several tasks** (marks, or a group heading) are asked **one by one**,
+  marks in the order they were marked: the menu moves to below each task in
+  turn, and the focus with it. Return or a digit handles it and moves on,
+  `Shift+Return`/`Shift+digit` applies the choice to all the rest, Esc stops
+  (handled tasks stay done). One undo step.
+- `x` on a done task does nothing; reopening is `L` or a date.
 - Time is only asked on done; there is no separate key to log it.
 
 ### Links
@@ -312,3 +314,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **`H`/`L` = one time group, `J`/`K` = order only** (supersedes `J`/`K` crossing headings in Upcoming) | One meaning per key pair: "later/earlier" and "up/down in the list"; reordering never changes a date by accident. Adjacent marked tasks move together as a block. | `J`/`K` changing dates; `H`/`L` as plain column moves; non-adjacent tasks moving together |
 | 2026-12-14 | **`.` repeats sends, `x` with its time, and `dd`** | vim's repeat, kept to actions that are one complete step with a clear "same again"; the app remembers only the last one and its value. | Repeating edits, new tasks, moves, marks or link changes |
 | 2026-12-14 | **Several tasks move together to one target; the overdue rule only for Tab** | A set (marks, a group) should land in one place, with one pill value. Tab is about the date, so on overdue tasks its first step is today; `L` is about the place, and overdue tasks already sit in Now, so it always moves on to tomorrow. The difference between Tab and `L` is deliberate. | Each task stepping from its own day; the overdue rule for `H`/`L` |
+| 2026-12-14 | **`x` doesn't reopen; runs ask in marking order, the menu moving to each task; the time starts on skip** | Toggling back with `x` was too easy to trigger by accident; `L` and a date reopen deliberately. Marking order follows your train of thought, and a menu at the task itself answers "which one?" without a highlight. Skip first makes "done" the one-key default. | `x` toggling; asking in board order with the menu staying put; 15m as the default |
