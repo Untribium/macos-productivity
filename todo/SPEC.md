@@ -174,11 +174,15 @@ disagree, this spec wins.
 - **B-12** Done tasks: struck through, muted; they show only in Done.
 - **B-13** No row ever changes height because of focus; there is no expanded
   detail on the focused row.
-- **B-15** **Status line** (bottom): the mode (NORMAL, INSERT, MENU,
-  FILTER), a pending key prefix (`d`, `t`, `g`, `>` …), the marked count
-  ("2 marked"), the last message, and "N open · Xm logged today".
-- **B-16** Position dots for the three columns (current one highlighted) in
-  the status line.
+- **B-15** **Status line** (bottom), kept partly for the look (a little vim
+  flair):
+  - the mode (NORMAL, INSERT, MENU, FILTER);
+  - a pending key prefix (`d`, `t`, `g`, `>` …) while a multi-key command is
+    half typed;
+  - the last message (e.g. "→ Fri", "Deleted 2 tasks · u to undo",
+    "Already at the top");
+  - the marked count ("2 marked") while anything is marked;
+  - the number of open tasks ("12 open").
 - **B-17** The filter bar appears at the top only while filtering (FLT).
 - **B-18** *(new)* Panel size: wide enough for three columns on a 13" screen;
   **DECIDE** exact size. Proposal: 90 % of the screen width up to 1400 pt,
