@@ -54,7 +54,8 @@ disagree, this spec wins.
 - **APP-5** Esc on the board, with nothing else to clear, closes the board
   (see KEY-ESC).
 - **APP-6** *(new)* A panel closes when another app takes focus (as Spotlight
-  does); pending changes are kept, as with Esc.
+  does). Anything in progress is **accepted**, as with Return (a half-typed
+  task is saved, a date pill is sent); `u` reverts it.
 - **APP-7** *(new)* No menu bar and no menu bar item: a pure overlay, like
   Spotlight. The app registers itself as a login item (`SMAppService`) on
   first launch.
@@ -478,9 +479,8 @@ disagree, this spec wins.
   (replace); also new tasks from `o`/`O`.
 - **TXT-2** Typing works like a normal macOS text field (including emacs keys
   such as ctrl+a/e/k).
-- **TXT-8** **Esc with text** saves and leaves, like Return (as in vim:
-  leaving insert mode keeps the text; `u` undoes it). Capture is the
-  exception: Esc discards there (CAP-5). There is no normal mode inside text
+- **TXT-8** **Esc with text rejects** (KEY-1): a new task is discarded, an
+  edited title goes back to what it was. There is no normal mode inside text
   fields.
 - **TXT-5** **Esc on an empty field** leaves at once: a new task is
   discarded, an emptied existing title is cancelled (the old title stays),
@@ -516,7 +516,18 @@ disagree, this spec wins.
 
 ---
 
-## 20. Esc on the board (KEY-ESC)
+## 20. Return and Esc
+
+- **KEY-1** **Return accepts, Esc rejects**, everywhere something is in
+  progress: editing a title, a new task, quick capture, adding a link, the
+  filter, a date pill, the time question. (Not quite vim, where leaving insert
+  mode keeps the text; deliberately simpler.)
+- **KEY-2** A run over several tasks (DONE-3) is a partial accept: Esc stops
+  it, handled tasks stay done, the rest stay open.
+- **KEY-3** Esc on the board itself, with nothing in progress, backs out
+  (KEY-ESC below).
+
+### Esc on the board (KEY-ESC)
 
 In order, the first that applies:
 1. a pending date pill: cancel it;

@@ -217,8 +217,9 @@ tasks shown there). What Return and `i` should do is an open question.
 
 - Typing is a normal text field. **Esc on an empty field leaves at once** (a
   new task is discarded, an edited title stays as it was, the filter clears).
-- **With text, Esc saves and leaves**, like Return (in capture, Esc
-  discards). There is no vim mode inside text fields for now.
+- **Return accepts, Esc rejects:** with text, Esc discards a new task or
+  reverts an edited title, as it cancels a date pill or the time question.
+  There is no vim mode inside text fields for now.
 
 ### Search
 
@@ -303,3 +304,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **Time groups: Now, Tomorrow, This week, Next week, Later**; a week means its Friday; Later means no date | Matches how work is planned: by work week. "Later" really meant "no particular day"; a fixed Monday piled everything up on one day. Undated tasks never resurfacing on their own is accepted for now. | "Rest of this week" with a day after tomorrow; Later as next Monday; a separate No date group |
 | 2026-12-14 | **Three fixed columns, Done \| Now \| Upcoming**; no sideways movement | Calmest to read: only the focus moves between columns, the columns stay put. In Upcoming, moving a task up or down across a heading changes its day, so "when" stays visual without horizontal motion. | The stacked carousel; columns sliding sideways |
 | 2026-12-14 | **No vim mode inside text fields** for now; Esc with text saves and leaves (capture: discards) | Keeps text fields simple and standard; the double Esc (first to normal mode, then to leave) felt awkward. Titles are short, and macOS's emacs keys cover quick fixes. | A normal mode inside fields; Esc Esc to leave |
+| 2026-12-14 | **Return accepts, Esc rejects, everywhere** (supersedes "Esc with text saves" from the entry above); losing focus accepts | One rule for every field, pill and menu; being able to throw away an edit is useful, and Esc already cancelled the date pill and menus. Losing focus accepts, because losing a half-typed task to a stray click is worse than keeping it (`u` reverts). | Esc saving text (vim's insert-mode behaviour); losing focus discarding |
