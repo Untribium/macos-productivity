@@ -123,8 +123,8 @@ disagree, this spec wins.
   undated tasks, which never move up on their own (accepted for now: they can
   be forgotten). A date beyond next week, if it ever occurs, shows in Later
   and moves up as its week arrives (TM-8).
-- **TM-4** An overdue task keeps its date until changed; it is never moved
-  automatically.
+- **TM-4** An overdue task keeps its **date** until changed; the date is
+  never changed automatically (its position may be, ORD-6).
 - **TM-5** **Overdue rule:** for an overdue task, the first step later is
   *today* (it stays in Now, no longer overdue); the next step is Tomorrow.
 - **TM-6** Date labels: "today", "tomorrow", the weekday ("Fri") within 7
@@ -308,11 +308,15 @@ disagree, this spec wins.
 - **ORD-1** Within a time group, items appear in their manual order.
 - **ORD-2** Open before done; nothing else is pinned (overdue tasks are not
   pinned to the top).
-- **ORD-3** A new task created with capture goes to the end of its time
-  group; `o`/`O` place it as described in GRP.
+- **ORD-3** New tasks go to the **end**: capture at the end of its time
+  group, `O` at the end of its group's tasks (GRP-2). The exception is `o`,
+  which has a position to go by: directly below the focused item (GRP-3).
 - **ORD-4** A task arriving in a time group by sending or moving keeps its
   relative manual position.
 - **ORD-5** Done column: newest `doneAt` first.
+- **ORD-6** At the day change (TM-8), tasks that have just become overdue move
+  to the **top of Now**, once, keeping their order among themselves. After
+  that they are freely sortable like any other task (ORD-2).
 
 ---
 
@@ -323,8 +327,8 @@ disagree, this spec wins.
   (same title, date, state, time); a new empty task is added below it, in
   insert mode, with the column's date.
 - **GRP-2** `O` on a task inside a group, on a group heading, or on a "+N"
-  line: adds a new task to that group below the focus (on the heading: first;
-  on the "+N" line: last), in insert mode, with the column's date.
+  line: adds a new task **at the end of that group's tasks shown there**, in
+  insert mode, with the column's date.
 - **GRP-3** `o`: a new standalone task below the focused item (below its
   whole group, if inside one), in insert mode, with the column's date.
 - **GRP-4** A new task left empty (Esc on the empty field) is discarded; if
