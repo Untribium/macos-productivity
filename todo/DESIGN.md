@@ -110,12 +110,13 @@ remaining variants are switches there and are listed under Open questions.
 
 ### The board
 
-- **Columns in time:** Done | Now | Tomorrow | This week | Next week | Later.
-  Now is today plus overdue.
+- **Three fixed columns:** Done | Now | Upcoming. Upcoming holds Tomorrow,
+  This week, Next week and Later under headings. The columns never move
+  sideways; `h`/`l` only move the focus, and the glass cross-fades.
 - **A fixed focus line:** the focused task always sits at the same height; on
-  `j`/`k` the column slides under it, on `h`/`l` the columns slide sideways.
-  Everything moves smoothly (about 300 ms). Each column remembers its last
-  position, so `h` then `l` returns to the same task.
+  `j`/`k` the column slides under it. Everything moves smoothly (about
+  300 ms). A column you leave stays where it was, so `h` then `l` returns to
+  the same task and nothing moves when you change column.
 - **The column you are in** is frosted glass; the others are clear glass and
   faded. A marked task keeps full strength in a faded column.
 - **Each task is its own card** (each group one card with its tasks), with no
@@ -243,8 +244,6 @@ file in the repo is the source of truth.
   whose panel does both? Which caps keys (via the hyper channel)? Check the
   Keymap in `docs/keymap.md` first. `caps+Return` is the spike's today.
 - **Variants still open in the prototype:**
-  - columns: the stacked carousel (later columns stacked on the right) or
-    Done | Now | Upcoming, sliding or fixed;
   - menu style: a vertical list or pills side by side (both menus: links and
     the time on done);
   - Tab in the list: send at once, or a date pill that sends on the next key
@@ -303,3 +302,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-11-09 | **Time spent asked on done, per task** (one by one for several) | Logged time is only useful if real; asking once and splitting or copying guesses. | Splitting one answer across tasks; copying it to each |
 | 2026-12-13 | **`o` = new task of its own, `O` = new task in the group** | The plain new task is the common case and gets the unshifted key, close to vim's `o` (a new line at the same level). Grouping is the deliberate, heavier move, like `HJKL` next to `hjkl`. | `O` meaning "above"; `o` creating groups |
 | 2026-12-14 | **Time groups: Now, Tomorrow, This week, Next week, Later**; a week means its Friday; Later means no date | Matches how work is planned: by work week. "Later" really meant "no particular day"; a fixed Monday piled everything up on one day. Undated tasks never resurfacing on their own is accepted for now. | "Rest of this week" with a day after tomorrow; Later as next Monday; a separate No date group |
+| 2026-12-14 | **Three fixed columns, Done \| Now \| Upcoming**; no sideways movement | Calmest to read: only the focus moves between columns, the columns stay put. In Upcoming, moving a task up or down across a heading changes its day, so "when" stays visual without horizontal motion. | The stacked carousel; columns sliding sideways |

@@ -136,18 +136,20 @@ disagree, this spec wins.
 
 ## 5. The board: layout
 
-- **B-1** Columns, left to right: **Done**, then time-group columns.
-  - **DECIDE** column layout. Proposal: *stacked carousel*: the columns are
-    Done, Now, Tomorrow, This week, Next week, Later; three slots are
-    visible: the previous column on the left, the focused column in the
-    middle, and **all later columns stacked vertically** on the right.
-    Alternative: three fixed columns Done | Now | Upcoming (Upcoming holds the
-    later time groups under headings), sliding or fixed.
+- **B-1** Three **fixed** columns, left to right: **Done** | **Now** |
+  **Upcoming**. They never move sideways; `h`/`l` only move the focus between
+  them.
+- **B-19** Upcoming holds the later time groups under headings, top to
+  bottom: Tomorrow, This week, Next week, Later. Every heading is always
+  shown; an empty one shows "—" (so a task can be moved into it).
 - **B-2** The board opens on **Now**, focused on the first task.
 - **B-3** **Focus line:** a fixed horizontal line at about 46 % of the panel's
   height. The focused row's vertical centre always sits on it; the focused
   column slides vertically to keep it there.
-- **B-4** Other columns line up their first row on the focus line, except:
+- **B-4** A column you leave stays where it was (it doesn't re-align), so
+  nothing moves when the focus changes column. Its position is clamped so at
+  least one row stays on the focus line. A column not visited yet lines up
+  its first row on the focus line. Exceptions:
   - a column with a marked task centres its first marked task (MRK-6);
   - a column keeps its last position after its marks are released (MRK-7).
 - **B-5** The focused column is **frosted glass**; the other columns are
@@ -178,8 +180,8 @@ disagree, this spec wins.
 - **B-15** **Status line** (bottom): the mode (NORMAL, INSERT, FIELD, MENU,
   FILTER), a pending key prefix (`d`, `t`, `g`, `>` …), the marked count
   ("2 marked"), the last message, and "N open · Xm logged today".
-- **B-16** Position dots for the columns (current one highlighted) in the
-  status line.
+- **B-16** Position dots for the three columns (current one highlighted) in
+  the status line.
 - **B-17** The filter bar appears at the top only while filtering (FLT).
 - **B-18** *(new)* Panel size: wide enough for three columns on a 13" screen;
   **DECIDE** exact size. Proposal: 90 % of the screen width up to 1400 pt,
@@ -191,12 +193,12 @@ disagree, this spec wins.
 
 - **NAV-1** `j`/`k`: next/previous row in the focused column: group headings,
   tasks, and "+N" lines all count as rows. Stops at the ends.
-- **NAV-2** `h`/`l`: previous/next column. Stops at Done and at the last
-  column.
+- **NAV-2** `h`/`l`: previous/next column (Done, Now, Upcoming). Stops at
+  the ends. Only the focus moves (B-1).
 - **NAV-3** Each column remembers its last focused row; `h` then `l` returns
   to the same row.
 - **NAV-4** `gg`/`G`: first/last row of the column.
-- **NAV-5** `M`: jump to Now. `0`: jump to Done. `$`: jump to the last column.
+- **NAV-5** `M`: jump to Now. `0`: jump to Done. `$`: jump to Upcoming.
 - **NAV-6** When the focused row disappears (sent, done, deleted, filtered
   out), the focus goes to the next row that is still there, else the one
   before, else the column is empty and nothing is focused.
@@ -273,8 +275,9 @@ disagree, this spec wins.
 
 ## 9. Moving tasks (you go along)
 
-- **MOV-1** `H` / `L`: move the targets one column earlier / later; the view
-  follows and the focus stays on the moved task.
+- **MOV-1** `H` / `L`: move the targets one column earlier / later; the focus
+  follows the moved task into that column. `L` from Now lands in Upcoming's
+  Tomorrow group; `H` from anywhere in Upcoming lands in Now (due today).
 - **MOV-2** `L` from Done reopens the task, due today.
 - **MOV-3** `H` into Done marks the task done (with the time question); the
   view stays.
@@ -282,8 +285,10 @@ disagree, this spec wins.
 - **MOV-5** `J` / `K`: move the target down / up in the manual order within
   its time group (one task at a time; with several marks: "order: one task at
   a time").
-- **MOV-6** With the Done | Now | Upcoming layout: `J`/`K` at the edge of a
-  time group inside Upcoming crosses the heading, which changes the date.
+- **MOV-6** In Upcoming, `J`/`K` at the edge of a time group crosses the
+  heading, which changes the date to that group's (TM-3). Within a group they
+  only reorder. With several marked tasks in Upcoming, `J`/`K` move them group
+  to group.
 - **MOV-7** `J`/`K` on a group heading moves the whole group in the order.
 - **MOV-8** Every move is one undo step.
 
@@ -521,8 +526,8 @@ In order, the first that applies:
 - **MOT-1** Changes animate from the old position to the new one (columns,
   cards, rows), about 300 ms, ease-out. Rapid key presses continue from the
   current in-flight position.
-- **MOT-2** Moving between columns: the columns slide sideways (or, in the
-  fixed layout, only the glass and fade cross-fade).
+- **MOT-2** Moving between columns: nothing slides; the frosted glass and
+  the fade cross-fade from the old column to the new one.
 - **MOT-3** `j`/`k`: the focused column slides vertically under the fixed
   focus line.
 - **MOT-4** A carried or sent task travels in a straight line to its new
@@ -568,7 +573,7 @@ In order, the first that applies:
 | `j` `k` | next / previous row | NAV-1 |
 | `h` `l` | previous / next column | NAV-2 |
 | `gg` `G` | first / last row | NAV-4 |
-| `M` `0` `$` | Now / Done / last column | NAV-5 |
+| `M` `0` `$` | Now / Done / Upcoming | NAV-5 |
 | `Space` | mark / unmark | MRK-1 |
 | `>>` `<<` | send one step later / earlier | SND-3 |
 | `Tab` `⇧Tab` | date pill (or send) | SND-5 |
@@ -592,7 +597,7 @@ In order, the first that applies:
 
 ## 25. Open decisions (all DECIDE points)
 
-- APP-7 how to quit · B-1 column layout · B-18 panel
+- APP-7 how to quit · B-18 panel
   size · NAV-7 Return and `i` · MRK-4 lifted or dot · SND-5 Tab behaviour ·
   UND-4 undo across restarts · CAP-8 Tab and the
   clipboard suggestion · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
