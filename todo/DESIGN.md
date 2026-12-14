@@ -217,9 +217,8 @@ tasks shown there). What Return and `i` should do is an open question.
 
 - Typing is a normal text field. **Esc on an empty field leaves at once** (a
   new task is discarded, an edited title stays as it was, the filter clears).
-- **With text, the first Esc** switches to normal mode inside the field (block
-  caret; `h`/`l`, `i`/`a`); the second saves and leaves. Return saves from
-  either mode. The fuller vim subset is an open question.
+- **With text, Esc saves and leaves**, like Return (in capture, Esc
+  discards). There is no vim mode inside text fields for now.
 
 ### Search
 
@@ -269,7 +268,7 @@ file in the repo is the source of truth.
   date; expected time per task (an "I have 15 min" filter, expected vs
   actual); capture from a screenshot (text recognised locally, for things
   without links such as Citrix windows; probe whether `screencapture -i` needs
-  a permission); the fuller vim subset in text fields; turning an existing
+  a permission); vim keys inside text fields (a normal mode in the field, with `h`/`l`, `w`/`b`, `d`/`c` and so on); turning an existing
   task into a grouped one; tags (`#`, `@`) as chips.
 - **Phone (work phone):** low priority now that To Do parity is no longer a
   goal (see the decision log). If it comes back, Microsoft Graph access is
@@ -303,3 +302,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-13 | **`o` = new task of its own, `O` = new task in the group** | The plain new task is the common case and gets the unshifted key, close to vim's `o` (a new line at the same level). Grouping is the deliberate, heavier move, like `HJKL` next to `hjkl`. | `O` meaning "above"; `o` creating groups |
 | 2026-12-14 | **Time groups: Now, Tomorrow, This week, Next week, Later**; a week means its Friday; Later means no date | Matches how work is planned: by work week. "Later" really meant "no particular day"; a fixed Monday piled everything up on one day. Undated tasks never resurfacing on their own is accepted for now. | "Rest of this week" with a day after tomorrow; Later as next Monday; a separate No date group |
 | 2026-12-14 | **Three fixed columns, Done \| Now \| Upcoming**; no sideways movement | Calmest to read: only the focus moves between columns, the columns stay put. In Upcoming, moving a task up or down across a heading changes its day, so "when" stays visual without horizontal motion. | The stacked carousel; columns sliding sideways |
+| 2026-12-14 | **No vim mode inside text fields** for now; Esc with text saves and leaves (capture: discards) | Keeps text fields simple and standard; the double Esc (first to normal mode, then to leave) felt awkward. Titles are short, and macOS's emacs keys cover quick fixes. | A normal mode inside fields; Esc Esc to leave |

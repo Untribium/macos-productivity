@@ -32,8 +32,8 @@ disagree, this spec wins.
 - **SC-3** v1 runs on the work machine and the personal machine, built from
   source on each (as the overlay spike).
 - **SC-4** Out of v1, parked in `DESIGN.md`: search beyond the filter, a
-  "blocked" state, expected time, capture from screenshots, the fuller vim
-  subset in text fields, turning an existing task into a grouped one, tags,
+  "blocked" state, expected time, capture from screenshots, vim keys inside
+  text fields, turning an existing task into a grouped one, tags,
   sync, a phone.
 
 ---
@@ -179,7 +179,7 @@ disagree, this spec wins.
   - group heading: "Group · N of M tasks done", where else it shows
     ("also: Tomorrow, Fri"), total time;
   - nothing to show: empty, same height.
-- **B-15** **Status line** (bottom): the mode (NORMAL, INSERT, FIELD, MENU,
+- **B-15** **Status line** (bottom): the mode (NORMAL, INSERT, MENU,
   FILTER), a pending key prefix (`d`, `t`, `g`, `>` …), the marked count
   ("2 marked"), the last message, and "N open · Xm logged today".
 - **B-16** Position dots for the three columns (current one highlighted) in
@@ -461,9 +461,8 @@ disagree, this spec wins.
 - **CAP-4** *(new)* Return on an empty field with a clipboard pill creates the task
   from the link (CLP-4); on an empty field without one, closes without
   saving.
-- **CAP-5** Esc on an empty field closes. With text, the first Esc enters
-  field normal mode (TXT-3); the second Esc **discards** (capture is a
-  throwaway field).
+- **CAP-5** Esc closes capture and **discards** what was typed (capture is a
+  throwaway field; Return is the way to keep it).
 - **CAP-6** The board hotkey pressed while capturing saves the task and opens
   the board focused on it (in its column).
 - **CAP-7** *(new)* After saving, a short confirmation is shown ("Saved: … (tomorrow)")
@@ -479,14 +478,14 @@ disagree, this spec wins.
   (replace); also new tasks from `o`/`O`.
 - **TXT-2** Typing works like a normal macOS text field (including emacs keys
   such as ctrl+a/e/k).
-- **TXT-3** **Esc with text** switches to normal mode inside the field: a
-  block caret, `h`/`l` move it, `i` types before it, `a` after it; other keys
-  show a hint and never reach the board. The status line shows FIELD.
-- **TXT-4** **Esc again** saves and leaves (capture: discards, CAP-5).
+- **TXT-8** **Esc with text** saves and leaves, like Return (as in vim:
+  leaving insert mode keeps the text; `u` undoes it). Capture is the
+  exception: Esc discards there (CAP-5). There is no normal mode inside text
+  fields.
 - **TXT-5** **Esc on an empty field** leaves at once: a new task is
   discarded, an emptied existing title is cancelled (the old title stays),
   the filter is cleared. A field with only spaces counts as empty.
-- **TXT-6** Return saves and leaves, from either mode.
+- **TXT-6** Return saves and leaves.
 - **TXT-7** An existing title is never saved empty.
 
 ---
