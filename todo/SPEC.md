@@ -184,9 +184,10 @@ disagree, this spec wins.
   - the marked count ("2 marked") while anything is marked;
   - the number of open tasks ("12 open").
 - **B-17** The filter bar appears at the top only while filtering (FLT).
-- **B-18** *(new)* Panel size: wide enough for three columns on a 13" screen;
-  **DECIDE** exact size. Proposal: 90 % of the screen width up to 1400 pt,
-  full height minus margins.
+- **B-18** *(new)* Panel size: 90 % of the screen width, the full screen
+  height minus margins.
+  - **DECIDE** cap the width on wide screens (e.g. 1400 pt) so the columns
+    don't stretch. Proposal: yes.
 - **B-20** *(new)* **Display:** panels open on the screen with keyboard focus
   (macOS's "main screen", the one holding the focused window), falling back
   to the primary display when nothing has focus. Quick capture uses the same
@@ -203,13 +204,14 @@ disagree, this spec wins.
 - **NAV-3** Each column remembers its last focused row; `h` then `l` returns
   to the same row.
 - **NAV-4** `gg`/`G`: first/last row of the column.
-- **NAV-5** `M`: jump to Now. `0`: jump to Done. `$`: jump to Upcoming.
 - **NAV-6** When the focused row disappears (sent, done, deleted, filtered
   out), the focus goes to the next row that is still there, else the one
   before, else the column is empty and nothing is focused.
-- **NAV-7** Return on a "+N" line unfolds it (GRP-8). Return elsewhere on the
-  board is not mapped (shows "Return: not mapped yet").
-  - **DECIDE** what Return and `i` should do. Proposal: leave unmapped in v1.
+- **NAV-7** Return on a task **opens its first link** directly, without the
+  menu (`f` is the way to pick another). With marks: the focused task's.
+  - a task without links: a message ("No links · f to add one");
+  - a group heading: a message (a group has no links of its own);
+  - a "+N" line: unfolds it (GRP-8).
 
 ---
 
@@ -224,7 +226,6 @@ disagree, this spec wins.
 - **MRK-4** A marked task is **lifted**: slightly raised (about 2.5 %), a
   soft accent border and tint, a shadow; no glyph. A group card is lifted when
   all the tasks it shows are marked; its marked tasks then don't lift again.
-  - **DECIDE** Lifted or dot. Proposal: Lifted.
 - **MRK-5** Marks survive moving the focus, sending and moving tasks.
 - **MRK-6** A column other than the focused one centres its first marked task
   on the focus line.
@@ -398,8 +399,9 @@ disagree, this spec wins.
 - **LNK-3** Short labels: `jira ABC-412` (…/browse/KEY), `gitlab !412`
   (…/-/merge_requests/N), `webex space` (`webexteams://`), else the host and a
   shortened path.
-- **LNK-4** Return opens the selected link; a hint letter opens its link
-  directly. Opening always takes this one confirming key.
+- **LNK-4** In the menu, Return opens the selected link; a hint letter opens
+  its link directly. On the board, Return opens the first link without the
+  menu (NAV-7).
 - **LNK-5** Opening uses the default browser in v1; per-kind browser and
   profile (e.g. incognito) is *(later)*, from the per-machine config.
 - **LNK-6** "+ add" (Return on it) or `o` anywhere in the menu opens a field
@@ -592,7 +594,6 @@ In order, the first that applies:
 | `j` `k` | next / previous row | NAV-1 |
 | `h` `l` | previous / next column | NAV-2 |
 | `gg` `G` | first / last row | NAV-4 |
-| `M` `0` `$` | Now / Done / Upcoming | NAV-5 |
 | `Space` | mark / unmark | MRK-1 |
 | `>>` `<<` | send one step later / earlier | SND-3 |
 | `Tab` `⇧Tab` | date pill (or send) | SND-5 |
@@ -610,14 +611,13 @@ In order, the first that applies:
 | `f` `gx` | links menu | LNK-1 |
 | `/` | filter | FLT-1 |
 | `Esc` | see KEY-ESC | §20 |
-| Return | "+N" line: unfold; else unmapped | NAV-7 |
+| Return | open the first link ("+N" line: unfold) | NAV-7 |
 
 ---
 
 ## 25. Open decisions (all DECIDE points)
 
-- APP-7 how to quit · B-18 panel
-  size · NAV-7 Return and `i` · MRK-4 lifted or dot · SND-5 Tab behaviour ·
+- APP-7 how to quit · B-18 width cap · SND-5 Tab behaviour ·
   UND-4 undo across restarts · CAP-8 Tab and the
   clipboard suggestion · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
   format · PER-6 purging · PER-7 how far back Done shows

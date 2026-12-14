@@ -136,7 +136,6 @@ remaining variants are switches there and are listed under Open questions.
   (`.` repeats), `t` plus a letter for a specific day: `tt` today, `tm`
   tomorrow, `tw` end of week, `tn` next week, `t-` no date. `==` sets today.
   From an overdue task, the first step later is today.
-- `M` jumps to Now, `0`/`$` to the first and last column.
 
 ### Marks
 
@@ -200,10 +199,10 @@ divider, no box of their own), and push the tasks below down. `j`/`k` and
 `h`/`l` both move; Return picks, Esc closes. Their style (a vertical list or
 pills side by side) is still a switch in the prototype.
 
-### Return and `i`
+### Return
 
-Return is not mapped on the board for now (on a "+N" line it still unfolds the
-tasks shown there). What Return and `i` should do is an open question.
+Return on a task opens its first link directly; `f` opens the menu to pick
+another. On a "+N" line it unfolds the tasks shown there. `i` edits the title.
 
 ### Quick capture
 
@@ -247,10 +246,9 @@ file in the repo is the source of truth.
     the time on done);
   - Tab in the list: send at once, or a date pill that sends on the next key
     or after a second (with marks, every marked task shows its own pill);
-  - Lifted or dot marks; three panes or one card per task; motion speed.
+  - motion speed.
 - **Capture:** should Tab first turn the clipboard suggestion into editable
   text, before it steps the date?
-- **Return and `i`:** what they do on the board.
 - **Storage format:** a JSON file (simple, diffable, fine for thousands of
   items) or SQLite (queries, safer partial writes)? Leaning JSON until it hurts.
 - **History:** how long are done tasks kept, and is there a view for them?
@@ -305,3 +303,5 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **No vim mode inside text fields** for now; Esc with text saves and leaves (capture: discards) | Keeps text fields simple and standard; the double Esc (first to normal mode, then to leave) felt awkward. Titles are short, and macOS's emacs keys cover quick fixes. | A normal mode inside fields; Esc Esc to leave |
 | 2026-12-14 | **Return accepts, Esc rejects, everywhere** (supersedes "Esc with text saves" from the entry above); losing focus accepts | One rule for every field, pill and menu; being able to throw away an edit is useful, and Esc already cancelled the date pill and menus. Losing focus accepts, because losing a half-typed task to a stray click is worse than keeping it (`u` reverts). | Esc saving text (vim's insert-mode behaviour); losing focus discarding |
 | 2026-12-14 | **No detail strip** | Everything it showed is on the row (link count, time, date), the group heading (progress, total) or the "+N" line (what is elsewhere, and Return shows it). | A fixed detail area below the board |
+| 2026-12-14 | **Return opens a task's first link directly** (supersedes "always confirmed" from the 2026-11-09 links entry for Return only; `f` keeps its menu) | Opening a link is the most common thing to do with a task, and Return is a deliberate key, so the wrong-link risk is small. | Return unmapped; Return editing the title |
+| 2026-12-14 | **Lifted marks; three fixed columns make `M`, `0`, `$` unnecessary** | Lifted reads best; with three columns, `h`/`l` reach any column in at most two presses. | Dot marks; column-jump keys |
