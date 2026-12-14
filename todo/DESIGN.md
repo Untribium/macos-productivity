@@ -221,10 +221,13 @@ another. On a "+N" line it unfolds the tasks shown there. `i` edits the title.
 
 ### Quick capture
 
-- One field. Return saves and closes; the list hotkey pressed while capturing
-  saves and opens the list on the new task.
+- One field, at the height of the board's focus line. Return saves and
+  closes; Shift+Return saves and opens the board on the new task; the board
+  hotkey moves the unsaved task to the board to keep typing there.
 - A **date pill** in the field (`→ today`); Tab and Shift+Tab step it.
-- The clipboard pill as above.
+- The clipboard pill as above; → on the empty field turns its placeholder
+  into editable text.
+- No hint text and no confirmation: the panel closing says it was saved.
 
 ### Text fields
 
@@ -323,3 +326,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **`x` doesn't reopen; runs ask in marking order, the menu moving to each task; the time starts on skip** | Toggling back with `x` was too easy to trigger by accident; `L` and a date reopen deliberately. Marking order follows your train of thought, and a menu at the task itself answers "which one?" without a highlight. Skip first makes "done" the one-key default. | `x` toggling; asking in board order with the menu staying put; 15m as the default |
 | 2026-12-14 | **Links: kind-based hint letters, ordered links, references in titles become links, private windows by rule in v1** | Kind letters make `f g` a habit for the MR on review tasks; with Return opening the first link, the order matters; typing a Jira key or `!1234` should be enough to get the link; some links must open in a private window, which the browsers' own flags allow without permissions. | Position-only hints; unordered links; title keys as display-only chips; the default browser for everything in v1 |
 | 2026-12-14 | **`dd` on a heading deletes only the group's tasks in that time group**; no `gx`; no × on the pill | The same "a heading means its tasks here" rule everywhere, also for the most destructive key; nothing on other days is deleted unseen. `gx` duplicated Return and `f`. The × suggested clicking in a keyboard-only app. | `dd` deleting a whole group from one place |
+| 2026-12-14 | **No key hints in the UI** (only menu options show their keys); capture at the focus line, Shift+Return to save and open the board, → to edit the clipboard suggestion | The interface shows content, not instructions; hints took space and are only needed until the keys are known. A local Shift+Return doesn't depend on how the board hotkey is set up; the board hotkey then means "keep typing over there". → in an empty field has no other job and is how shells accept suggestions. | Hint text in capture; a confirmation toast; Tab accepting the suggestion |

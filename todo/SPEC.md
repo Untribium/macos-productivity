@@ -51,8 +51,8 @@ disagree, this spec wins.
   - one opens the board, caps+Return
   - one opens quick capture, caps+o
 - **APP-4** *(new)* Pressing the board hotkey while the board is open closes it.
-  Pressing it while capture is open saves the capture and opens the board on
-  the new task (CAP-6).
+  Pressing it while capture is open moves the unsaved task to the board
+  (CAP-9).
 - **APP-5** Esc on the board, with nothing else to clear, closes the board
   (see KEY-ESC).
 - **APP-6** *(new)* A panel closes when another app takes focus (as Spotlight
@@ -71,6 +71,11 @@ disagree, this spec wins.
   If a feature turns out to need one, it is a logged decision first.
 - **APP-10** *(new)* Keyboard only: no mouse interactions in v1 (no clicking
   rows, pills or options). The only mouse-related rule is APP-6.
+- **APP-11** **No key hints in the UI:** the interface shows content, not
+  instructions. Keys are learned from a key reference, not from labels on
+  screen. Exception: inside a menu, every option shows its key (link letters,
+  time digits, "+ add · o"), because that is how you choose. Messages state
+  what happened, not what you could do next.
 
 ---
 
@@ -219,7 +224,7 @@ disagree, this spec wins.
   before, else the column is empty and nothing is focused.
 - **NAV-7** Return on a task **opens its first link** (the top of its links
   list, LNK-12) directly, without the menu (`f` is the way to pick another). With marks: the focused task's.
-  - a task without links: a message ("No links · f to add one");
+  - a task without links: a message ("No links");
   - a group heading: a message (a group has no links of its own);
   - a "+N" line: unfolds it (GRP-8).
 
@@ -399,7 +404,7 @@ disagree, this spec wins.
   - when the run ends (or is stopped), the focus goes back to where `x` was
     pressed (or the next row there, NAV-6).
 - **DONE-4** `x` on a done task (or a heading in Done) **does nothing** and
-  says "Already done · L or t… reopens it". Reopening goes through `L`
+  says "Already done". Reopening goes through `L`
   (MOV-2) or a date (`t`+letter, DAT-11).
 - **DONE-5** There is no other way to log time (no `s` key).
 
@@ -408,7 +413,7 @@ disagree, this spec wins.
 ## 13. Delete, undo
 
 - **DEL-1** *(new)* `dd` deletes the targets (soft delete, DAT-8), with groups as in
-  GRP-12/13. The status line says what was deleted and "u to undo".
+  GRP-12/13. The status line says what was deleted ("Deleted 2 tasks").
 - **UND-1** `u` undoes the last change; `ctrl+r` redoes.
 - **UND-2** Undo restores items, the focused row and the column; not marks.
 - **UND-3** Each user action is one step; multi-key sessions are one step
@@ -489,8 +494,7 @@ disagree, this spec wins.
 - **CLP-4** Return on the empty field creates that task (or adds that link),
   with the link attached.
 - **CLP-5** Typed text becomes the title; the link stays attached.
-- **CLP-6** Backspace on the empty field drops the pill; the hint says so
-  ("⌫ drops the link").
+- **CLP-6** Backspace on the empty field drops the pill.
 - **CLP-7** A pill stays offered until it is used (CLP-4/5) or dropped
   (CLP-6). Esc and closing the panel don't count.
 - **CLP-8** Editing an existing title never offers the pill.
@@ -500,13 +504,19 @@ disagree, this spec wins.
   the app detects only that a URL is there, shows "↗ link from clipboard",
   and reads it when the pill is used. (Probe this first; see DESIGN Open
   questions.)
+- **CLP-11** **→ in an empty field with a pill** turns the placeholder into
+  editable text (cursor at the end, the link still attached), in every field
+  that offers the pill (capture, `o`/`O`, adding a link). Otherwise → is an
+  ordinary arrow key.
 
 ---
 
 ## 16. Quick capture
 
-- **CAP-1** One field, centred, near the top of the screen. Nothing else
-  visible except the date pill, the clipboard pill and a short hint.
+- **CAP-1** One field, centred horizontally, **at the height of the focus
+  line** (60 % of the screen height from the bottom, the same setting, CFG-4).
+  Nothing else visible except the date pill and the clipboard pill (no hint
+  text, APP-11).
 - **CAP-2** The date pill shows the date the task will get ("→ today"),
   starting at today. Tab / Shift+Tab step it along the time groups: today →
   tomorrow → this week (Friday) → next week (Friday) → later (no date),
@@ -514,16 +524,20 @@ disagree, this spec wins.
 - **CAP-3** Return saves the task (end of its time group) and closes the
   panel; focus returns to the previous app.
 - **CAP-4** *(new)* Return on an empty field with a clipboard pill creates the task
-  from the link (CLP-4); on an empty field without one, closes without
-  saving.
+  from the link (CLP-4); on an empty field without one, Return does nothing
+  (the field stays open; Esc closes).
 - **CAP-5** Esc closes capture and **discards** what was typed (capture is a
   throwaway field; Return is the way to keep it).
-- **CAP-6** The board hotkey pressed while capturing saves the task and opens
-  the board focused on it (in its column).
-- **CAP-7** *(new)* After saving, a short confirmation is shown ("Saved: … (tomorrow)")
-  on the next opening of the board, or as a brief toast.
-- **CAP-8** **DECIDE** should Tab first turn the clipboard suggestion into
-  editable text before it steps the date. Proposal: no (keep Tab = date).
+- **CAP-6** **Shift+Return** saves the task and opens the board focused on
+  it (in its column).
+- **CAP-8** Tab only steps the date; turning the placeholder into editable
+  text is → (CLP-11).
+- **CAP-9** *(new)* The board hotkey pressed while capturing opens the board with
+  the task **not yet saved**, still in insert mode, in its time group with the
+  pill's date and the clipboard pill: "keep typing, but over there". From
+  there it is like any new task on the board (Return saves, Esc discards).
+- **CAP-10** There is no confirmation after saving: the panel closing is
+  enough.
 
 ---
 
@@ -671,7 +685,5 @@ In order, the first that applies:
 
 ## 25. Open decisions (all DECIDE points)
 
-- APP-7 how to quit · B-18 width cap ·
-  CAP-8 Tab and the
-  clipboard suggestion · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
+- APP-7 how to quit · B-18 width cap · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
   format · PER-6 purging · PER-7 how far back Done shows
