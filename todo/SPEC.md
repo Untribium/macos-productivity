@@ -1,19 +1,16 @@
 # Todo — specification
 
-What the app does, in testable points. The implementation follows this file.
-The *why* behind it lives in `DESIGN.md` (goals, decision log); the clickable
-reference is `prototype/todo-vim.html`. Where this spec and the prototype
-disagree, this spec wins.
+What the app does, in testable points. The implementation follows this file
+and nothing else; the *why* behind it lives in `DESIGN.md` (goals, decision
+log). Anything this spec doesn't answer is a question to ask, not a gap to
+fill by guessing.
 
 **How to read it**
 
 - Every point has an ID (`B-3`, `SND-7`) so it can be referred to in review,
   commits and tests. IDs are stable: a deleted point leaves a gap, a new point
-  gets the next free number in its section.
-- **DECIDE** marks a choice that is still open. The text after it is the
-  proposed default, used if nothing else is decided.
-- ***(new)*** marks a point that isn't in the prototype: something the real
-  app needs that the prototype never had to answer. Worth a closer look.
+  gets the next free number in its section. Within a section, points are in
+  numeric order.
 - **v1** is the first build. Points marked *(later)* are specified but not
   part of v1.
 - "Task" means an item you can finish; "group" means a heading that holds
@@ -42,34 +39,35 @@ disagree, this spec wins.
 
 ## 2. App shell
 
-- **APP-1** A menu bar app (`LSUIElement`): no Dock icon, no main window.
+- **APP-1** A background app (`LSUIElement`): no Dock icon, no main window,
+  no menu bar item (APP-7).
 - **APP-2** Two panels, both non-activating `OverlayPanel`s: the **board**
   and **quick capture**. The app you were in stays active; closing a panel
   returns focus to it.
 - **APP-3** Two global hotkeys, registered as Carbon hotkeys on hyper chords
   re-emitted by the Hammerspoon fn layer (no permissions):
-  - one opens the board, caps+Return
-  - one opens quick capture, caps+o
-- **APP-4** *(new)* Pressing the board hotkey while the board is open closes it.
+  - `caps+Return` opens the board;
+  - `caps+o` opens quick capture.
+- **APP-4** Pressing the board hotkey while the board is open closes it.
   Pressing it while capture is open moves the unsaved task to the board
   (CAP-9).
 - **APP-5** Esc on the board, with nothing else to clear, closes the board
-  (see KEY-ESC).
-- **APP-6** *(new)* A panel closes when another app takes focus (as Spotlight
+  (KEY-4).
+- **APP-6** A panel closes when another app takes focus (as Spotlight
   does). Anything in progress is **accepted**, as with Return (a half-typed
   task is saved, a date pill is sent); `u` reverts it.
-- **APP-7** *(new)* No menu bar and no menu bar item: a pure overlay, like
+- **APP-7** No menu bar and no menu bar item: a pure overlay, like
   Spotlight. The app registers itself as a login item (`SMAppService`) on
   first launch.
-  - **DECIDE** how to quit, since nothing else can. Proposal: `ZZ` on the
-    board.
+  - There is no quit key in v1: quitting goes through `<app>://quit` (APP-8)
+    or ending the process. `:q` on the board is *(later)*.
   - A menu bar item may come later if it turns out to be needed.
-- **APP-8** *(new)* A minimal URL scheme, as a development aid for scripted
+- **APP-8** A minimal URL scheme, as a development aid for scripted
   tests (as the overlay spike used it): `<app>://board`, `<app>://capture`,
   `<app>://quit`. No parameters.
 - **APP-9** No special permissions (no Accessibility, no Screen Recording).
   If a feature turns out to need one, it is a logged decision first.
-- **APP-10** *(new)* Keyboard only: no mouse interactions in v1 (no clicking
+- **APP-10** Keyboard only: no mouse interactions in v1 (no clicking
   rows, pills or options). The only mouse-related rule is APP-6.
 - **APP-11** **No key hints in the UI:** the interface shows content, not
   instructions. Keys are learned from a key reference, not from labels on
@@ -126,27 +124,27 @@ disagree, this spec wins.
     week is Tomorrow or over)
   - Next week → next week's Friday
   - Later → **no date** (the date is cleared)
-- **TM-9** No key creates a date beyond next week, so in practice Later holds
-  undated tasks, which never move up on their own (accepted for now: they can
-  be forgotten). A date beyond next week, if it ever occurs, shows in Later
-  and moves up as its week arrives (TM-8).
 - **TM-4** An overdue task keeps its **date** until changed; the date is
   never changed automatically (its position may be, ORD-6).
 - **TM-5** **Overdue rule (date pill only):** when **all** targets of the date
   pill are overdue (a single task included), its first step later is *today*
   (they stay in Now, no longer overdue); the next step is Tomorrow. In a mixed
   set, overdue counts as Now. `H`/`L` never use this rule (MOV-1).
+- **TM-6** Date labels: "today", "tomorrow", the weekday ("Fri") within 7
+  days, else "Mon 23 Nov"; overdue shows "2d overdue" in the warning colour.
+- **TM-7** "End of week" (`tw`) is this Friday if that is still ahead,
+  otherwise next week's Friday. On a Thursday, this Friday is tomorrow.
+- **TM-8** The day changes at local midnight while the app runs: buckets
+  recompute, nothing else changes.
+- **TM-9** No key creates a date beyond next week, so in practice Later holds
+  undated tasks, which never move up on their own (accepted for now: they can
+  be forgotten). A date beyond next week, if it ever occurs, shows in Later
+  and moves up as its week arrives (TM-8).
 - **TM-10** **Sets move together:** when several targets are sent or moved
   (marks, or a group heading), they get **one shared target group**, counted
   from the earliest of them (overdue counting as Now, except under TM-5).
   Tasks already in the target group don't change. Applies to the date pill,
   `H`/`L` and `.`.
-- **TM-6** Date labels: "today", "tomorrow", the weekday ("Fri") within 7
-  days, else "Mon 23 Nov"; overdue shows "2d overdue" in the warning colour.
-- **TM-7** "End of week" (`tw`) is this Friday if that is still ahead,
-  otherwise next week's Friday. On a Thursday, this Friday is tomorrow.
-- **TM-8** *(new)* The day changes at local midnight while the app runs: buckets
-  recompute, nothing else changes.
 
 ---
 
@@ -155,9 +153,6 @@ disagree, this spec wins.
 - **B-1** Three **fixed** columns, left to right: **Done** | **Now** |
   **Upcoming**. They never move sideways; `h`/`l` only move the focus between
   them.
-- **B-19** Upcoming holds the later time groups under headings, top to
-  bottom: Tomorrow, This week, Next week, Later. Every heading is always
-  shown; an empty one shows "—" (so a task can be moved into it).
 - **B-2** The board opens on **Now**, focused on the first task.
 - **B-3** **Focus line:** a fixed horizontal line at **60 % of the screen's
   height, measured from the bottom** (a little above the middle, so there is
@@ -179,9 +174,10 @@ disagree, this spec wins.
   (MRK-4) or lit as the focused group elsewhere (GRP-10).
 - **B-8** Column header: the column's name and its count of open items.
   Empty time groups show "—".
-- **B-9** **Row content:** the title (Jira keys like `ABC-412` and MR
-  numbers like `!431` shown as small chips, LNK-11); on the right: a link indicator (`↗` with a count if more than one),
-  the time spent (if any), the date label (TM-6).
+- **B-9** **Row content:** the title (Jira keys like `ABC-412` and MR numbers
+  like `!431` shown as small chips, LNK-11); on the right: a link indicator
+  (`↗` with a count if more than one), the time spent (if any), the date
+  label (TM-6).
 - **B-10** Group heading row: the group title (not bold, no glyph), progress
   "1/3", the summed time.
 - **B-11** Tasks inside a group card are indented; their highlight spans the
@@ -192,18 +188,20 @@ disagree, this spec wins.
 - **B-15** **Status line** (bottom), kept partly for the look (a little vim
   flair):
   - the mode (NORMAL, INSERT, MENU, FILTER);
-  - a pending key prefix (`d`, `t`, `g`, `>` …) while a multi-key command is
-    half typed;
-  - the last message (e.g. "→ Fri", "Deleted 2 tasks · u to undo",
-    "Already at the top");
+  - a pending key prefix (`d`, `c`, `g`, `t`, `=`) while a multi-key command
+    is half typed;
+  - the last message (e.g. "→ Fri", "Deleted 2 tasks", "Already at the
+    top");
   - the marked count ("2 marked") while anything is marked;
   - the number of open tasks ("12 open").
 - **B-17** The filter bar appears at the top only while filtering (FLT).
-- **B-18** *(new)* Panel size: 90 % of the screen width, the full screen
-  height minus margins.
-  - **DECIDE** cap the width on wide screens (e.g. 1400 pt) so the columns
-    don't stretch. Proposal: yes.
-- **B-20** *(new)* **Display:** panels open on the screen with keyboard focus
+- **B-18** Panel size: 90 % of the screen width, **at most 1400 pt** (so the
+  columns don't stretch on wide screens), and the full screen height minus
+  margins.
+- **B-19** Upcoming holds the later time groups under headings, top to
+  bottom: Tomorrow, This week, Next week, Later. Every heading is always
+  shown; an empty one shows "—" (so a task can be moved into it).
+- **B-20** **Display:** panels open on the screen with keyboard focus
   (macOS's "main screen", the one holding the focused window), falling back
   to the primary display when nothing has focus. Quick capture uses the same
   rule.
@@ -224,7 +222,8 @@ disagree, this spec wins.
   out), the focus goes to the next row that is still there, else the one
   before, else the column is empty and nothing is focused.
 - **NAV-7** Return on a task **opens its first link** (the top of its links
-  list, LNK-12) directly, without the menu (`f` is the way to pick another). With marks: the focused task's.
+  list, LNK-12) directly, without the menu (`f` is the way to pick another).
+  With marks: the focused task's.
   - a task without links: a message ("No links");
   - a group heading: a message (a group has no links of its own);
   - a "+N" line: unfolds it (GRP-8).
@@ -268,7 +267,7 @@ disagree, this spec wins.
     edge; the task stays in place.
   - Each further Tab steps the pill one group later; Shift+Tab one earlier;
     stepping back to where the task is cancels the pill.
-  - The pill never steps into Done ("Earlier than Now is done: x").
+  - The pill never steps into Done (finishing is `x`).
   - With several targets (marks, or a group heading), **every task shows its
     own pill, all with the same value** (TM-10). On a heading, the pills sit on
     the group's tasks in this time group; the heading only gets the pending
@@ -280,7 +279,8 @@ disagree, this spec wins.
   - No timer: the pill waits for the next key.
 - **SND-6** `t` + letter sets the date directly, no menu:
   `tt` today, `tm` tomorrow, `tw` end of this week (TM-7), `tn` end of
-  next week (its Friday), `t-` no date (= Later). `t` followed by any other key shows a hint.
+  next week (its Friday), `t-` no date (= Later). `t` followed by any other
+  key does nothing.
 - **SND-7** `==`: set today.
 - **SND-9** `.` repeats the last **repeatable** change on the current
   targets. Repeatable are exactly:
@@ -292,8 +292,8 @@ disagree, this spec wins.
   Anything else (title edits, `o`/`O`, `HJKL`, marks, links) is not; `.` then
   says "Nothing to repeat". The app only remembers the last repeatable action
   and its value.
-- **SND-10** On a group heading, sending applies to the tasks the card shows
-  there (GRP-11).
+- **SND-10** On a group heading, sending applies to the group's tasks in this
+  time group (GRP-11).
 - **SND-11** Every send is one undo step, however many tasks it moves.
 
 ---
@@ -301,25 +301,24 @@ disagree, this spec wins.
 ## 9. Moving tasks (you go along)
 
 - **MOV-1** `H` / `L`: move the targets **one time group** earlier / later,
-  along Done ← Now → Tomorrow → This week → Next week → Later (with TM-3; several
-  targets move together, TM-10); the focus follows the moved task. A physical
-  move: from Now, overdue included, `L` always goes to Tomorrow (no overdue
-  rule; that is the date pill's, TM-5). Inside Upcoming, `L` moves a task *down* to the next heading
-  ("L = later", not always "right").
+  along Done ← Now → Tomorrow → This week → Next week → Later (with TM-3;
+  several targets move together, TM-10); the focus follows the moved task.
+  A physical move: from Now, overdue included, `L` always goes to Tomorrow (no
+  overdue rule; that is the date pill's, TM-5). Inside Upcoming, `L` moves a
+  task *down* to the next heading ("L = later", not always "right").
 - **MOV-2** `L` from Done reopens the task, due today.
 - **MOV-3** `H` into Done marks the task done (with the time question); the
   view stays.
-- **MOV-4** An overdue task moved into Now becomes due today.
 - **MOV-5** `J` / `K`: move the target down / up in the manual order
   **within its time group only**; they stop at the headings and never change a
   date.
+- **MOV-7** `J`/`K` on a group heading moves the whole group in the order.
+- **MOV-8** Every move is one undo step.
 - **MOV-9** Several marked tasks move with `J`/`K` **only if they are
   adjacent** (directly next to each other, in the same time group and at the
   same level: all standalone, or all in the same group card); they then move
   as one block, one row per press. Otherwise: "order: only adjacent tasks
   move together".
-- **MOV-7** `J`/`K` on a group heading moves the whole group in the order.
-- **MOV-8** Every move is one undo step.
 
 ---
 
@@ -351,9 +350,9 @@ disagree, this spec wins.
   insert mode, with the column's date.
 - **GRP-3** `o`: a new standalone task below the focused item (below its
   whole group, if inside one), in insert mode, with the column's date.
-- **GRP-4** A new task left empty (Esc on the empty field) is discarded; if
-  `O` had made a group for it, the group turns back into the plain task. One
-  undo step either way.
+- **GRP-4** A discarded new task (Esc, KEY-1) leaves nothing behind: if `O`
+  had made a group for it, the group turns back into the plain task. One undo
+  step either way.
 - **GRP-5** `i`/`A`/`cc` on a heading rename the group.
 - **GRP-6** **Split across days:** a group appears in every time group where
   it has an open task, showing only that day's tasks.
@@ -413,14 +412,14 @@ disagree, this spec wins.
 
 ## 13. Delete, undo
 
-- **DEL-1** *(new)* `dd` deletes the targets (soft delete, DAT-8), with groups as in
+- **DEL-1** `dd` deletes the targets (soft delete, DAT-8), with groups as in
   GRP-12/13. The status line says what was deleted ("Deleted 2 tasks").
 - **UND-1** `u` undoes the last change; `ctrl+r` redoes.
 - **UND-2** Undo restores items, the focused row and the column; not marks.
 - **UND-3** Each user action is one step; multi-key sessions are one step
   (a sent date pill, a run of `x` questions, creating a task with its first
   title).
-- **UND-4** *(new)* The undo history lasts while the app runs, across opening and
+- **UND-4** The undo history lasts while the app runs, across opening and
   closing the panels; it is cleared on quit (no undo across restarts).
 
 ---
@@ -450,8 +449,8 @@ disagree, this spec wins.
     Accessibility permission): a Safari + private rule opens normally and
     says so.
 - **LNK-6** "+ add" (Return on it) or `o` anywhere in the menu opens a field
-  for a URL inside the menu; Return adds it; Esc on the empty field closes
-  the field. The clipboard pill applies (CLP).
+  for a URL inside the menu; Return adds it, Esc closes the field without
+  adding (KEY-1). The clipboard pill applies (CLP).
 - **LNK-7** `x` (or `dd`) removes the selected link; one undo step.
 - **LNK-8** On a group heading the menu lists its tasks' links, each labelled
   with its task, without "+ add".
@@ -524,7 +523,7 @@ disagree, this spec wins.
   wrapping.
 - **CAP-3** Return saves the task (end of its time group) and closes the
   panel; focus returns to the previous app.
-- **CAP-4** *(new)* Return on an empty field with a clipboard pill creates the task
+- **CAP-4** Return on an empty field with a clipboard pill creates the task
   from the link (CLP-4); on an empty field without one, Return does nothing
   (the field stays open; Esc closes).
 - **CAP-5** Esc closes capture and **discards** what was typed (capture is a
@@ -533,7 +532,7 @@ disagree, this spec wins.
   it (in its column).
 - **CAP-8** Tab only steps the date; turning the placeholder into editable
   text is → (CLP-11).
-- **CAP-9** *(new)* The board hotkey pressed while capturing opens the board with
+- **CAP-9** The board hotkey pressed while capturing opens the board with
   the task **not yet saved**, still in insert mode, in its time group with the
   pill's date and the clipboard pill: "keep typing, but over there". From
   there it is like any new task on the board (Return saves, Esc discards).
@@ -547,14 +546,14 @@ disagree, this spec wins.
 - **TXT-1** Title editing: `i` (caret at start), `A` (caret at end), `cc`
   (replace); also new tasks from `o`/`O`.
 - **TXT-2** Typing works like a normal macOS text field.
-- **TXT-8** **Esc with text rejects** (KEY-1): a new task is discarded, an
-  edited title goes back to what it was. There is no normal mode inside text
-  fields.
 - **TXT-6** Return saves and leaves.
 - **TXT-7** An existing title is never saved empty. **Return on an empty
   field** (only spaces counts as empty) **does nothing**, as in capture
   (CAP-4), except when a clipboard pill offers a title (CLP-4). So `cc`
   followed by Return keeps the field open; Esc brings the old title back.
+- **TXT-8** **Esc with text rejects** (KEY-1): a new task is discarded, an
+  edited title goes back to what it was. There is no normal mode inside text
+  fields.
 
 ---
 
@@ -563,8 +562,9 @@ disagree, this spec wins.
 - **FLT-1** `/` opens the filter bar at the top; typing filters live.
 - **FLT-2** A task shows if its title matches (case-insensitive substring);
   a group shows if its title or any of its tasks match.
-- **FLT-3** *(new)* Return closes the bar and keeps the filter; Esc on the empty bar
-  closes it; Esc on the board clears an active filter first (KEY-ESC).
+- **FLT-3** Return closes the bar and keeps the filter; Esc clears the
+  filter and closes the bar (KEY-1). With the bar closed, Esc on the board
+  clears an active filter first (KEY-4).
 - **FLT-4** While a filter is active, the **matched text is highlighted** in
   titles (tasks and group headings). A group shown because one of its tasks
   matches shows all its tasks; the highlight marks the hit.
@@ -600,15 +600,12 @@ disagree, this spec wins.
 - **KEY-2** A run over several tasks (DONE-3) is a partial accept: Esc stops
   it, handled tasks stay done, the rest stay open.
 - **KEY-3** Esc on the board itself, with nothing in progress, backs out
-  (KEY-ESC below).
-
-### Esc on the board (KEY-ESC)
-
-In order, the first that applies:
-1. a pending date pill: cancel it;
-2. an active filter: clear it;
-3. marks: clear them;
-4. otherwise: close the board.
+  (KEY-4).
+- **KEY-4** **Esc on the board**, in order, the first that applies:
+  1. a pending date pill: cancel it;
+  2. an active filter: clear it;
+  3. marks: clear them;
+  4. otherwise: close the board.
 
 ---
 
@@ -625,7 +622,7 @@ In order, the first that applies:
   place if it stays visible; otherwise it fades.
 - **MOT-5** Opening and closing menus, marks lifting, and the group highlight
   animate with the same timing.
-- **MOT-6** *(new)* Motion stays on **regardless of macOS Reduce Motion**: the
+- **MOT-6** Motion stays on **regardless of macOS Reduce Motion**: the
   slides show where things go (moves, sends, the focus line), which a
   cross-fade would lose. A per-machine setting turns it off or slows it down
   (CFG-5).
@@ -641,12 +638,12 @@ In order, the first that applies:
 - **PER-2** Written atomically (temp file, rename) after each change.
 - **PER-3** Format: a **JSON** file, one array of items, with a `version`
   field.
-- **PER-4** *(new)* A corrupt or unreadable file is never overwritten: the app shows
+- **PER-4** A corrupt or unreadable file is never overwritten: the app shows
   an error and keeps a copy.
 - **PER-5** The store is behind a small interface (load, save, observe), so a
   sync adapter could be added later without touching the UI.
 - **PER-6** Soft-deleted items stay in the file; they are never purged in v1.
-- **PER-7** *(new)* **Done shows today and the previous 7 days.** At its bottom, a
+- **PER-7** **Done shows today and the previous 7 days.** At its bottom, a
   focusable line "↓ older (N)" (N = older done tasks); Return on it shows 7
   more days. It goes away when nothing older is left. Each time the board
   opens, Done is back to 7 days. Older done tasks stay in the file.
@@ -655,13 +652,13 @@ In order, the first that applies:
 
 ## 23. Per-machine config *(partly later)*
 
-- **CFG-1** *(new)* A config file next to the data (not in git):
+- **CFG-1** A config file next to the data (not in git):
   - Jira: base URL and the list of project keys (LNK-11);
   - GitLab: base URL and the default project (LNK-11).
 - **CFG-2** Link rules: URL pattern → browser and mode, normal or private
   (LNK-5).
 - **CFG-3** *(later)* API tokens live in the Keychain, never in files.
-- **CFG-4** *(new)* The focus line's height (B-3), as a fraction of the
+- **CFG-4** The focus line's height (B-3), as a fraction of the
   screen height from the bottom; default 0.6.
 - **CFG-5** Motion (MOT-6): off, normal (about 300 ms) or slow; default
   normal.
@@ -676,7 +673,7 @@ In order, the first that applies:
 | `h` `l` | previous / next column | NAV-2 |
 | `gg` `G` | first / last row | NAV-4 |
 | `Space` | mark / unmark | MRK-1 |
-| `Tab` `⇧Tab` | date pill (or send) | SND-5 |
+| `Tab` `⇧Tab` | date pill | SND-5 |
 | `t` + `t m w n -` | set the date | SND-6 |
 | `==` | today | SND-7 |
 | `.` | repeat the last send, `x` or `dd` | SND-9 |
@@ -689,11 +686,6 @@ In order, the first that applies:
 | `u` `^r` | undo / redo | UND-1 |
 | `f` | links menu (`J`/`K` reorder, `o` add, `x` remove) | LNK-1, LNK-12 |
 | `/` | filter | FLT-1 |
-| `Esc` | see KEY-ESC | §20 |
+| `Esc` | reject; on the board: back out | KEY-1, KEY-4 |
 | Return | open the first link ("+N" line: unfold) | NAV-7 |
-
----
-
-## 25. Open decisions (all DECIDE points)
-
-- APP-7 how to quit · B-18 width cap
+| `⇧Return` | in capture: save and open the board | CAP-6 |

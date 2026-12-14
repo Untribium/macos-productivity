@@ -5,7 +5,7 @@ A keyboard-driven todo app for open points at work, built on `OverlayKit`
 
 **Status:** design. The UI is worked out in a clickable prototype
 (`prototype/todo-vim.html`, see Prototype); the behaviour to build is in
-`SPEC.md` (in review). Nothing is built in Swift yet. Name is a placeholder.
+`SPEC.md` (reviewed). Nothing is built in Swift yet. Name is a placeholder.
 
 ---
 
@@ -253,6 +253,11 @@ quick capture, `,` moves the keyboard into the switches. A copy is published as
 a private artifact (`https://claude.ai/artifact/VqdLyxAkF5FVyUGMRzMfjh`); the
 file in the repo is the source of truth.
 
+The prototype is a design tool, not a reference for building: it differs from
+`SPEC.md` in many places. The implementation works from the spec only; when
+the spec leaves a gap, the gap comes back as a question, gets answered
+(possibly by looking at the prototype together), and goes into the spec.
+
 ---
 
 ## Open questions
@@ -319,3 +324,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **`dd` on a heading deletes only the group's tasks in that time group**; no `gx`; no × on the pill | The same "a heading means its tasks here" rule everywhere, also for the most destructive key; nothing on other days is deleted unseen. `gx` duplicated Return and `f`. The × suggested clicking in a keyboard-only app. | `dd` deleting a whole group from one place |
 | 2026-12-14 | **No key hints in the UI** (only menu options show their keys); capture at the focus line, Shift+Return to save and open the board, → to edit the clipboard suggestion | The interface shows content, not instructions; hints took space and are only needed until the keys are known. A local Shift+Return doesn't depend on how the board hotkey is set up; the board hotkey then means "keep typing over there". → in an empty field has no other job and is how shells accept suggestions. | Hint text in capture; a confirmation toast; Tab accepting the suggestion |
 | 2026-12-14 | **Settled for v1:** `caps+Return` board and `caps+o` capture; vertical-list menus (`j`/`k` only); motion on regardless of Reduce Motion (a per-machine setting instead); JSON with a version field; no purging; Done shows 7 days with "older" on request; matched filter text highlighted | The remaining prototype variants and open questions, decided during the spec review. Motion stays on because the slides show where things go. | Pills menus; following Reduce Motion; SQLite; an unlimited Done column |
+| 2026-12-14 | **No quit key in v1; panel width capped at 1400 pt**; the spec is the only source for building | Quitting is a development need, covered by the URL scheme. The cap keeps three columns readable on wide screens. The prototype differs from the spec in many places, so building from both would mean guessing. | `ZZ` or a quit menu; an uncapped panel; building from the prototype |
