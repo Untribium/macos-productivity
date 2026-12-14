@@ -143,9 +143,11 @@ disagree, this spec wins.
   bottom: Tomorrow, This week, Next week, Later. Every heading is always
   shown; an empty one shows "—" (so a task can be moved into it).
 - **B-2** The board opens on **Now**, focused on the first task.
-- **B-3** **Focus line:** a fixed horizontal line at about 46 % of the panel's
-  height. The focused row's vertical centre always sits on it; the focused
-  column slides vertically to keep it there.
+- **B-3** **Focus line:** a fixed horizontal line at **60 % of the screen's
+  height, measured from the bottom** (a little above the middle, so there is
+  more room below for menus and the next tasks). The focused row's vertical
+  centre always sits on it; the focused column slides vertically to keep it
+  there. The height is a per-machine setting (CFG-4).
 - **B-4** A column you leave stays where it was (it doesn't re-align), so
   nothing moves when the focus changes column. Its position is clamped so at
   least one row stays on the focus line. A column not visited yet lines up
@@ -186,6 +188,10 @@ disagree, this spec wins.
 - **B-18** *(new)* Panel size: wide enough for three columns on a 13" screen;
   **DECIDE** exact size. Proposal: 90 % of the screen width up to 1400 pt,
   full height minus margins.
+- **B-20** *(new)* **Display:** panels open on the screen with keyboard focus
+  (macOS's "main screen", the one holding the focused window), falling back
+  to the primary display when nothing has focus. Quick capture uses the same
+  rule.
 
 ---
 
@@ -563,6 +569,8 @@ In order, the first that applies:
   ticket keys in titles, LNK-11).
 - **CFG-2** *(later)* Per link kind: which browser and profile opens it.
 - **CFG-3** *(later)* API tokens live in the Keychain, never in files.
+- **CFG-4** *(new)* The focus line's height (B-3), as a fraction of the
+  screen height from the bottom; default 0.6.
 
 ---
 
