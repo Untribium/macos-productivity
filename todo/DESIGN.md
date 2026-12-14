@@ -85,9 +85,9 @@ tasks show in Now; their date is not changed automatically.
 **Jira and GitLab:** links are recognised by pattern (`…/browse/ABC-123`,
 `…/-/merge_requests/123`) and shown with short labels (`jira ABC-123`,
 `gitlab !123`). Titles come from the APIs with personal access tokens, stored in
-the Keychain per machine (both are fine policy-wise). A ticket key in a title
-links via a per-machine base URL; without one (personal machine), keys stay
-plain text.
+the Keychain per machine (both are fine policy-wise; fetching titles is
+later). Jira keys and MR numbers in a title become links, using per-machine
+base URLs; without them (personal machine), nothing is detected.
 
 ---
 
@@ -183,17 +183,25 @@ remaining variants are switches there and are listed under Open questions.
 
 ### Links
 
-- `f` (or `gx`) opens the links menu below the task: short labels
-  with hint letters; Return opens the selected link, a letter opens its link.
-  `f` again closes it, as in Vimium. Opening a browser always takes this one
-  confirming key, so a wrong link never opens by accident.
-- **"+ add"** (or `o`) adds a link; `x` (or `dd`) removes the selected one.
+- **Return** on a task opens its first link; `f` opens the links menu below
+  the task to pick another, `f` again closes it (as in Vimium).
+- **Hint letters by kind,** so they never change: `g` GitLab, `t` Jira, `w`
+  Webex, `c` Confluence; others by position. `f g` always opens the MR.
+- Links are ordered (`J`/`K` in the menu); new ones go to the end. **"+ add ·
+  o"** adds one, `x` removes the selected one.
+- **References in titles become links** when the title is saved: Jira keys
+  (from a configured list of projects), `!1234` and `group/project!1234` for
+  GitLab MRs, and full URLs (shown in the title by their short label).
+- **Browser and mode per rule:** per-machine rules pick the browser and
+  whether it opens a private window (via the browser's command-line flag; not
+  possible for Safari without a permission).
 - **Clipboard:** a fresh link on the clipboard is offered as a pill
-  (`↗ gitlab !431 ×`) wherever a link or a task is created: quick capture, a
-  new task with `o`/`O` (the link goes on the new task, also inside a group),
-  and adding a link. Editing an existing title never offers it. The placeholder shows the title Return would create. Typing
-  keeps the link attached; Backspace on the empty field or the × drops it. The
-  pill stays offered until used or dropped (Esc doesn't count).
+  (`↗ gitlab !431`) wherever a link or a task is created: quick capture, a new
+  task with `o`/`O` (the link goes on the new task, also inside a group), and
+  adding a link. Editing an existing title never offers it. The placeholder
+  shows the title Return would create. Typing keeps the link attached;
+  Backspace on the empty field drops it. The pill stays offered until used or
+  dropped (Esc doesn't count).
 
 ### Menus
 
@@ -257,8 +265,6 @@ file in the repo is the source of truth.
 - **Storage format:** a JSON file (simple, diffable, fine for thousands of
   items) or SQLite (queries, safer partial writes)? Leaning JSON until it hurts.
 - **History:** how long are done tasks kept, and is there a view for them?
-- **Links:** which browser and profile (e.g. a separate profile, incognito)
-  each kind of link opens in, from the per-machine config.
 - **Clipboard on macOS 26:** does reading it without a paste prompt the user?
   If so, check for a URL first and read only when the pill is accepted. Probe
   in the Swift spike.
@@ -315,3 +321,5 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **`.` repeats sends, `x` with its time, and `dd`** | vim's repeat, kept to actions that are one complete step with a clear "same again"; the app remembers only the last one and its value. | Repeating edits, new tasks, moves, marks or link changes |
 | 2026-12-14 | **Several tasks move together to one target; the overdue rule only for Tab** | A set (marks, a group) should land in one place, with one pill value. Tab is about the date, so on overdue tasks its first step is today; `L` is about the place, and overdue tasks already sit in Now, so it always moves on to tomorrow. The difference between Tab and `L` is deliberate. | Each task stepping from its own day; the overdue rule for `H`/`L` |
 | 2026-12-14 | **`x` doesn't reopen; runs ask in marking order, the menu moving to each task; the time starts on skip** | Toggling back with `x` was too easy to trigger by accident; `L` and a date reopen deliberately. Marking order follows your train of thought, and a menu at the task itself answers "which one?" without a highlight. Skip first makes "done" the one-key default. | `x` toggling; asking in board order with the menu staying put; 15m as the default |
+| 2026-12-14 | **Links: kind-based hint letters, ordered links, references in titles become links, private windows by rule in v1** | Kind letters make `f g` a habit for the MR on review tasks; with Return opening the first link, the order matters; typing a Jira key or `!1234` should be enough to get the link; some links must open in a private window, which the browsers' own flags allow without permissions. | Position-only hints; unordered links; title keys as display-only chips; the default browser for everything in v1 |
+| 2026-12-14 | **`dd` on a heading deletes only the group's tasks in that time group**; no `gx`; no × on the pill | The same "a heading means its tasks here" rule everywhere, also for the most destructive key; nothing on other days is deleted unseen. `gx` duplicated Return and `f`. The × suggested clicking in a keyboard-only app. | `dd` deleting a whole group from one place |

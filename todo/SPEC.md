@@ -25,8 +25,10 @@ disagree, this spec wins.
 ## 1. Scope
 
 - **SC-1** v1 is the board, quick capture, groups, marks, sending and moving,
-  done with time spent, links (open, add, remove), the clipboard pill, undo,
-  the live filter, and local persistence.
+  done with time spent, links (open, add, remove, reorder; opened per rule in
+  a chosen browser and mode, including private windows), references in titles
+  becoming links, the clipboard pill, undo, the live filter, and local
+  persistence.
 - **SC-2** v1 has no network access. Link titles come from the clipboard
   pattern only (see CLP); fetching titles from Jira/GitLab is *(later)*.
 - **SC-3** v1 runs on the work machine and the personal machine, built from
@@ -172,8 +174,8 @@ disagree, this spec wins.
   (MRK-4) or lit as the focused group elsewhere (GRP-10).
 - **B-8** Column header: the column's name and its count of open items.
   Empty time groups show "—".
-- **B-9** **Row content:** the title (Jira keys like `ABC-412` shown as small
-  chips); on the right: a link indicator (`↗` with a count if more than one),
+- **B-9** **Row content:** the title (Jira keys like `ABC-412` and MR
+  numbers like `!431` shown as small chips, LNK-11); on the right: a link indicator (`↗` with a count if more than one),
   the time spent (if any), the date label (TM-6).
 - **B-10** Group heading row: the group title (not bold, no glyph), progress
   "1/3", the summed time.
@@ -215,8 +217,8 @@ disagree, this spec wins.
 - **NAV-6** When the focused row disappears (sent, done, deleted, filtered
   out), the focus goes to the next row that is still there, else the one
   before, else the column is empty and nothing is focused.
-- **NAV-7** Return on a task **opens its first link** directly, without the
-  menu (`f` is the way to pick another). With marks: the focused task's.
+- **NAV-7** Return on a task **opens its first link** (the top of its links
+  list, LNK-12) directly, without the menu (`f` is the way to pick another). With marks: the focused task's.
   - a task without links: a message ("No links · f to add one");
   - a group heading: a message (a group has no links of its own);
   - a "+N" line: unfolds it (GRP-8).
@@ -363,11 +365,11 @@ disagree, this spec wins.
 - **GRP-11** A heading stands for the group's tasks **in this time group**:
   sending, `t`+letter, `x`, `H`/`L` and `Space` act on those. Tasks unfolded
   from the "+N" line (GRP-8) are never included. In Done, it stands for its
-  done tasks. (`dd` on a heading is the exception: it deletes the whole
-  group, GRP-13.)
+  done tasks. The same holds for `dd` (GRP-13).
 - **GRP-12** Deleting the last task of a group deletes the group.
-- **GRP-13** `dd` on a heading deletes the group with all its tasks; on a
-  partly done group's heading in Done, only its done tasks.
+- **GRP-13** `dd` on a heading deletes **the group's tasks in this time
+  group** (in Done: its done tasks there); the group itself goes when its last
+  task does (GRP-12). Tasks on other days are never deleted from here.
 - **GRP-14** A group with one task left stays a group.
 
 ---
@@ -413,25 +415,34 @@ disagree, this spec wins.
   (a sent date pill, a run of `x` questions, creating a task with its first
   title).
 - **UND-4** *(new)* The undo history lasts while the app runs, across opening and
-  closing the panels; it is cleared on quit.
-  - **DECIDE** keep it across restarts. Proposal: no, not in v1.
+  closing the panels; it is cleared on quit (no undo across restarts).
 
 ---
 
 ## 14. Links
 
-- **LNK-1** `f` (or `gx`) opens the links menu below the focused task; `f`
-  again closes it.
-- **LNK-2** The menu lists the task's links with short labels and a hint
-  letter each, then "+ add". The first link is selected.
+- **LNK-1** `f` opens the links menu below the focused task; `f` again
+  closes it.
+- **LNK-2** The menu lists the task's links in their order (LNK-12), with
+  short labels and a hint letter each, then "+ add · o". The first link is
+  selected.
 - **LNK-3** Short labels: `jira ABC-412` (…/browse/KEY), `gitlab !412`
   (…/-/merge_requests/N), `webex space` (`webexteams://`), else the host and a
   shortened path.
 - **LNK-4** In the menu, Return opens the selected link; a hint letter opens
   its link directly. On the board, Return opens the first link without the
   menu (NAV-7).
-- **LNK-5** Opening uses the default browser in v1; per-kind browser and
-  profile (e.g. incognito) is *(later)*, from the per-machine config.
+- **LNK-5** Opening follows **rules** from the per-machine config (CFG-2),
+  matched in order on the URL (a host or a pattern); each names a browser and
+  a mode, normal or **private** (incognito). Without a matching rule: the
+  default browser.
+  - Opening uses the browser's own command-line flag (`--incognito` for
+    Chrome/Brave, `--inprivate` for Edge, `--private-window` for Firefox),
+    no permissions needed; a URL must land in a private window of an already
+    running browser too (to verify on the work machine).
+  - Safari can't open private windows from outside (it would need the
+    Accessibility permission): a Safari + private rule opens normally and
+    says so.
 - **LNK-6** "+ add" (Return on it) or `o` anywhere in the menu opens a field
   for a URL inside the menu; Return adds it; Esc on the empty field closes
   the field. The clipboard pill applies (CLP).
@@ -439,10 +450,25 @@ disagree, this spec wins.
 - **LNK-8** On a group heading the menu lists its tasks' links, each labelled
   with its task, without "+ add".
 - **LNK-9** With marks, the menu shows the focused task's links only.
-- **LNK-10** Hint letters: home row first; never `h j k l`, `f`, `o`, `x`,
-  `d`, `u`.
-- **LNK-11** A Jira key in a title links to the per-machine Jira base URL if
-  one is configured, else stays plain text.
+- **LNK-10** Hint letters by **kind**, so they are always the same: `g`
+  GitLab, `t` Jira (ticket), `w` Webex, `c` Confluence. Other links, and a
+  second link of the same kind, get position letters (`a`, `s`, …). Never
+  used as hints: `j k h l`, `o`, `x`, `d`, `f`, `u`.
+- **LNK-11** **References in titles become links** when a title is saved
+  (capture, `o`/`O`, editing), each added at the end of the task's links if
+  it isn't there yet:
+  - Jira keys (`CHAL-1234`), only for the project keys listed in the config
+    (so `UTF-8` stays text);
+  - `!1234`: a GitLab MR in the configured default project;
+    `group/project!1234`: an MR in that project;
+  - full URLs; in the title, a URL is replaced by its short label (LNK-3).
+  Without the matching config, nothing is detected. Keys and MR numbers stay
+  in the title, shown as chips. Afterwards, links and title never change each
+  other (removing the link keeps the title; editing the key out keeps the
+  link).
+- **LNK-12** Links are **ordered**; new links go to the end. In the menu,
+  `J`/`K` move the selected link down / up (one undo step each). "The first
+  link" (NAV-7) is the top of this list.
 
 ---
 
@@ -452,7 +478,7 @@ disagree, this spec wins.
   new task with `o`/`O`, adding a link), the app checks the clipboard for a
   URL.
 - **CLP-2** If there is a fresh URL (not used or dropped before), the field
-  starts with a pill: `↗ <short label> ×`.
+  starts with a pill: `↗ <short label>` (no ×).
 - **CLP-3** The placeholder shows what Return on the empty field would
   create:
   - a GitLab MR: "Review !431" (+ ": <title>" once titles are fetched,
@@ -463,15 +489,15 @@ disagree, this spec wins.
 - **CLP-4** Return on the empty field creates that task (or adds that link),
   with the link attached.
 - **CLP-5** Typed text becomes the title; the link stays attached.
-- **CLP-6** Backspace on the empty field drops the pill (the × is only a
-  visual hint, APP-10).
+- **CLP-6** Backspace on the empty field drops the pill; the hint says so
+  ("⌫ drops the link").
 - **CLP-7** A pill stays offered until it is used (CLP-4/5) or dropped
   (CLP-6). Esc and closing the panel don't count.
 - **CLP-8** Editing an existing title never offers the pill.
 - **CLP-9** The link goes on the new task, also inside a group (never on the
   group or the original task).
 - **CLP-10** If macOS doesn't allow reading the clipboard without a prompt,
-  the app detects only that a URL is there, shows "↗ link from clipboard ×",
+  the app detects only that a URL is there, shows "↗ link from clipboard",
   and reads it when the pill is used. (Probe this first; see DESIGN Open
   questions.)
 
@@ -606,9 +632,11 @@ In order, the first that applies:
 
 ## 23. Per-machine config *(partly later)*
 
-- **CFG-1** *(new)* A config file next to the data (not in git): Jira base URL (for
-  ticket keys in titles, LNK-11).
-- **CFG-2** *(later)* Per link kind: which browser and profile opens it.
+- **CFG-1** *(new)* A config file next to the data (not in git):
+  - Jira: base URL and the list of project keys (LNK-11);
+  - GitLab: base URL and the default project (LNK-11).
+- **CFG-2** Link rules: URL pattern → browser and mode, normal or private
+  (LNK-5).
 - **CFG-3** *(later)* API tokens live in the Keychain, never in files.
 - **CFG-4** *(new)* The focus line's height (B-3), as a fraction of the
   screen height from the bottom; default 0.6.
@@ -634,7 +662,7 @@ In order, the first that applies:
 | `o` `O` | new task: own, below / in the group | GRP-1–3 |
 | `i` `A` `cc` | edit title | TXT-1 |
 | `u` `^r` | undo / redo | UND-1 |
-| `f` `gx` | links menu | LNK-1 |
+| `f` | links menu (`J`/`K` reorder, `o` add, `x` remove) | LNK-1, LNK-12 |
 | `/` | filter | FLT-1 |
 | `Esc` | see KEY-ESC | §20 |
 | Return | open the first link ("+N" line: unfold) | NAV-7 |
@@ -644,6 +672,6 @@ In order, the first that applies:
 ## 25. Open decisions (all DECIDE points)
 
 - APP-7 how to quit · B-18 width cap ·
-  UND-4 undo across restarts · CAP-8 Tab and the
+  CAP-8 Tab and the
   clipboard suggestion · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
   format · PER-6 purging · PER-7 how far back Done shows
