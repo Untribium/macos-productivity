@@ -125,8 +125,15 @@ disagree, this spec wins.
   and moves up as its week arrives (TM-8).
 - **TM-4** An overdue task keeps its **date** until changed; the date is
   never changed automatically (its position may be, ORD-6).
-- **TM-5** **Overdue rule:** for an overdue task, the first step later is
-  *today* (it stays in Now, no longer overdue); the next step is Tomorrow.
+- **TM-5** **Overdue rule (date pill only):** when **all** targets of the date
+  pill are overdue (a single task included), its first step later is *today*
+  (they stay in Now, no longer overdue); the next step is Tomorrow. In a mixed
+  set, overdue counts as Now. `H`/`L` never use this rule (MOV-1).
+- **TM-10** **Sets move together:** when several targets are sent or moved
+  (marks, or a group heading), they get **one shared target group**, counted
+  from the earliest of them (overdue counting as Now, except under TM-5).
+  Tasks already in the target group don't change. Applies to the date pill,
+  `H`/`L` and `.`.
 - **TM-6** Date labels: "today", "tomorrow", the weekday ("Fri") within 7
   days, else "Mon 23 Nov"; overdue shows "2d overdue" in the warning colour.
 - **TM-7** "End of week" (`tw`) is this Friday if that is still ahead,
@@ -243,8 +250,9 @@ disagree, this spec wins.
 - **SND-1** Sending changes the targets' dates; the view stays where it is,
   and the focus moves on per NAV-6.
 - **SND-2** One step along the time groups: Now → Tomorrow → This week →
-  Next week → Later, skipping groups that can't receive tasks (TM-3),
-  with the overdue rule (TM-5).
+  Next week → Later, skipping groups that can't receive tasks (TM-3). Overdue
+  counts as Now, except for the date pill's overdue rule (TM-5). Several
+  targets move together (TM-10).
 - **SND-5** `Tab` / `Shift+Tab`: the **date pill**:
   - Tab doesn't send yet: the target shows a pill instead of its date label
     ("→ tomorrow", "→ Fri", "→ Mon 23 Nov", "→ no date") and a faint accent
@@ -252,8 +260,10 @@ disagree, this spec wins.
   - Each further Tab steps the pill one group later; Shift+Tab one earlier;
     stepping back to where the task is cancels the pill.
   - The pill never steps into Done ("Earlier than Now is done: x").
-  - With marks, every marked task shows its own pill, each with its own
-    target (they can start from different days).
+  - With several targets (marks, or a group heading), **every task shows its
+    own pill, all with the same value** (TM-10). On a heading, the pills sit on
+    the group's tasks in this time group; the heading only gets the pending
+    edge.
   - The **next other key** sends (one undo step), then does its own job;
     `j`/`k` right after sending count as the move (they don't skip a row).
   - **Return** sends and does nothing else.
@@ -265,8 +275,8 @@ disagree, this spec wins.
 - **SND-7** `==`: set today.
 - **SND-9** `.` repeats the last **repeatable** change on the current
   targets. Repeatable are exactly:
-  - a send: the date pill (as the same number of steps, from wherever each
-    task is), `t`+letter, `==`;
+  - a send: the date pill (as the same number of steps, counted from the new
+    targets, TM-10), `t`+letter, `==`;
   - `x` with the time that was picked (marks done without asking; "skip"
     repeats as skip); a run over several tasks (DONE-3) is not repeatable;
   - `dd`.
@@ -282,9 +292,10 @@ disagree, this spec wins.
 ## 9. Moving tasks (you go along)
 
 - **MOV-1** `H` / `L`: move the targets **one time group** earlier / later,
-  along Done ← Now → Tomorrow → This week → Next week → Later (the same steps
-  as the date pill, with TM-3 and the overdue rule TM-5); the focus follows
-  the moved task. Inside Upcoming, `L` moves a task *down* to the next heading
+  along Done ← Now → Tomorrow → This week → Next week → Later (with TM-3; several
+  targets move together, TM-10); the focus follows the moved task. A physical
+  move: from Now, overdue included, `L` always goes to Tomorrow (no overdue
+  rule; that is the date pill's, TM-5). Inside Upcoming, `L` moves a task *down* to the next heading
   ("L = later", not always "right").
 - **MOV-2** `L` from Done reopens the task, due today.
 - **MOV-3** `H` into Done marks the task done (with the time question); the
@@ -348,9 +359,11 @@ disagree, this spec wins.
 - **GRP-10** Focus on a heading or a task in a group lights the same group's
   cards elsewhere: a faint accent outline and tint, no lift, full strength in
   faded columns. What is elsewhere is summed up by the "+N" line (GRP-7).
-- **GRP-11** A heading stands for the tasks its card shows there: `x`,
-  sending, moving and `Space` act on those. In Done, it stands for its done
-  tasks.
+- **GRP-11** A heading stands for the group's tasks **in this time group**:
+  sending, `t`+letter, `x`, `H`/`L` and `Space` act on those. Tasks unfolded
+  from the "+N" line (GRP-8) are never included. In Done, it stands for its
+  done tasks. (`dd` on a heading is the exception: it deletes the whole
+  group, GRP-13.)
 - **GRP-12** Deleting the last task of a group deletes the group.
 - **GRP-13** `dd` on a heading deletes the group with all its tasks; on a
   partly done group's heading in Done, only its done tasks.

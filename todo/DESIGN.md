@@ -136,8 +136,9 @@ remaining variants are switches there and are listed under Open questions.
   next task. `Tab` shows a date pill ("→ tomorrow"), more Tabs step it, the
   next key sends it, Esc cancels. `t` plus a letter sets a day directly: `tt`
   today, `tm` tomorrow, `tw` end of this week, `tn` end of next week, `t-` no
-  date (Later). `==` sets today. From an overdue task, the first step later is
-  today. No key gives a date beyond next week.
+  date (Later). `==` sets today. When everything Tab moves is overdue, its
+  first step is today; `L` always goes to tomorrow. Several tasks move
+  together to one shared target. No key gives a date beyond next week.
 - `.` repeats the last send, `x` with its time, or `dd`.
 
 ### Marks
@@ -163,8 +164,9 @@ remaining variants are switches there and are listed under Open questions.
   ✓ 1 done`; Return unfolds it). This includes Done.
 - Focus on a group or one of its tasks lights the same group elsewhere (faint
   outline); the "+N" line says what is elsewhere.
-- A heading stands for its tasks shown there: `x`, sending and moving act on
-  those.
+- A heading stands for the group's tasks in this time group (never tasks
+  unfolded from the "+N" line): `x`, sending and moving act on those; the
+  date pill shows on each of them.
 
 ### Done and time
 
@@ -309,3 +311,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **Tab is a date pill, sent on the next key; `>>`/`<<` and `+`/`-` removed** | The pill shows where a task goes before it leaves; `>>` was the same two keys without that, and `+`/`-` duplicated the pill and `t`+letter. Without `+`/`-` no key gives a date beyond next week: fine for now, revisit when needed. | Sending at once with Tab; a timer on the pill; `>>`/`<<`; date steps beyond next week |
 | 2026-12-14 | **`H`/`L` = one time group, `J`/`K` = order only** (supersedes `J`/`K` crossing headings in Upcoming) | One meaning per key pair: "later/earlier" and "up/down in the list"; reordering never changes a date by accident. Adjacent marked tasks move together as a block. | `J`/`K` changing dates; `H`/`L` as plain column moves; non-adjacent tasks moving together |
 | 2026-12-14 | **`.` repeats sends, `x` with its time, and `dd`** | vim's repeat, kept to actions that are one complete step with a clear "same again"; the app remembers only the last one and its value. | Repeating edits, new tasks, moves, marks or link changes |
+| 2026-12-14 | **Several tasks move together to one target; the overdue rule only for Tab** | A set (marks, a group) should land in one place, with one pill value. Tab is about the date, so on overdue tasks its first step is today; `L` is about the place, and overdue tasks already sit in Now, so it always moves on to tomorrow. The difference between Tab and `L` is deliberate. | Each task stepping from its own day; the overdue rule for `H`/`L` |
