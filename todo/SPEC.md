@@ -213,7 +213,8 @@ disagree, this spec wins.
 ## 6. Moving the focus
 
 - **NAV-1** `j`/`k`: next/previous row in the focused column: group headings,
-  tasks, and "+N" lines all count as rows. Stops at the ends.
+  tasks, "+N" lines and Done's "older" line (PER-7) all count as rows. Stops
+  at the ends.
 - **NAV-2** `h`/`l`: previous/next column (Done, Now, Upcoming). Stops at
   the ends. Only the focus moves (B-1).
 - **NAV-3** Each column remembers its last focused row; `h` then `l` returns
@@ -545,16 +546,15 @@ disagree, this spec wins.
 
 - **TXT-1** Title editing: `i` (caret at start), `A` (caret at end), `cc`
   (replace); also new tasks from `o`/`O`.
-- **TXT-2** Typing works like a normal macOS text field (including emacs keys
-  such as ctrl+a/e/k).
+- **TXT-2** Typing works like a normal macOS text field.
 - **TXT-8** **Esc with text rejects** (KEY-1): a new task is discarded, an
   edited title goes back to what it was. There is no normal mode inside text
   fields.
-- **TXT-5** **Esc on an empty field** leaves at once: a new task is
-  discarded, an emptied existing title is cancelled (the old title stays),
-  the filter is cleared. A field with only spaces counts as empty.
 - **TXT-6** Return saves and leaves.
-- **TXT-7** An existing title is never saved empty.
+- **TXT-7** An existing title is never saved empty. **Return on an empty
+  field** (only spaces counts as empty) **does nothing**, as in capture
+  (CAP-4), except when a clipboard pill offers a title (CLP-4). So `cc`
+  followed by Return keeps the field open; Esc brings the old title back.
 
 ---
 
@@ -565,6 +565,11 @@ disagree, this spec wins.
   a group shows if its title or any of its tasks match.
 - **FLT-3** *(new)* Return closes the bar and keeps the filter; Esc on the empty bar
   closes it; Esc on the board clears an active filter first (KEY-ESC).
+- **FLT-4** While a filter is active, the **matched text is highlighted** in
+  titles (tasks and group headings). A group shown because one of its tasks
+  matches shows all its tasks; the highlight marks the hit.
+- **FLT-5** The filter covers all done tasks, also those older than Done
+  shows (PER-7).
 
 ---
 
@@ -576,11 +581,13 @@ disagree, this spec wins.
   card for a heading), as a section of its card: same width, a thin divider,
   no box or shadow of their own. They push the rows below down; the focused
   row stays on the focus line.
-- **MNU-3** In a menu, `j`/`k` and `h`/`l` both move the selection; Return
-  picks; Esc closes; the menu's own letters and digits pick directly.
-- **MNU-4** **DECIDE** menu style. Proposal: a vertical list (one option per
-  row, the letter or digit on the right). Alternative: pills side by side.
-- **MNU-5** Keys in a menu never reach the board.
+- **MNU-3** In a menu, `j`/`k` move the selection (`h`/`l` do nothing);
+  Return picks; Esc closes; the menu's own letters and digits pick directly.
+- **MNU-4** Menus are a **vertical list**: one option per row, its letter or
+  digit on the right.
+- **MNU-5** While a menu is open, **every key belongs to it**: keys the menu
+  doesn't use do nothing (they never act on the board behind it). Global
+  hotkeys still work.
 
 ---
 
@@ -618,11 +625,12 @@ In order, the first that applies:
   place if it stays visible; otherwise it fades.
 - **MOT-5** Opening and closing menus, marks lifting, and the group highlight
   animate with the same timing.
-- **MOT-6** *(new)* With macOS Reduce Motion on, slides become cross-fades.
-  **DECIDE** Proposal: follow the system setting.
+- **MOT-6** *(new)* Motion stays on **regardless of macOS Reduce Motion**: the
+  slides show where things go (moves, sends, the focus line), which a
+  cross-fade would lose. A per-machine setting turns it off or slows it down
+  (CFG-5).
 - **MOT-7** The item being moved is drawn **in front of** the items it passes
   (e.g. `K` moving a task up over the one above it), for the whole animation.
-  (The prototype gets this wrong: the moved task slides behind.)
 
 ---
 
@@ -631,16 +639,17 @@ In order, the first that applies:
 - **PER-1** One file per machine in `~/Library/Application Support/<app>/`,
   outside the repo and any synced folder.
 - **PER-2** Written atomically (temp file, rename) after each change.
-- **PER-3** **DECIDE** format. Proposal: JSON, one array of items, with a
-  `version` field.
+- **PER-3** Format: a **JSON** file, one array of items, with a `version`
+  field.
 - **PER-4** *(new)* A corrupt or unreadable file is never overwritten: the app shows
   an error and keeps a copy.
 - **PER-5** The store is behind a small interface (load, save, observe), so a
   sync adapter could be added later without touching the UI.
-- **PER-6** Soft-deleted items stay in the file. **DECIDE** when they are
-  purged. Proposal: never in v1.
-- **PER-7** *(new)* **DECIDE** how far back Done shows. Proposal: today and the
-  previous 7 days; older done tasks stay in the file.
+- **PER-6** Soft-deleted items stay in the file; they are never purged in v1.
+- **PER-7** *(new)* **Done shows today and the previous 7 days.** At its bottom, a
+  focusable line "↓ older (N)" (N = older done tasks); Return on it shows 7
+  more days. It goes away when nothing older is left. Each time the board
+  opens, Done is back to 7 days. Older done tasks stay in the file.
 
 ---
 
@@ -654,6 +663,8 @@ In order, the first that applies:
 - **CFG-3** *(later)* API tokens live in the Keychain, never in files.
 - **CFG-4** *(new)* The focus line's height (B-3), as a fraction of the
   screen height from the bottom; default 0.6.
+- **CFG-5** Motion (MOT-6): off, normal (about 300 ms) or slow; default
+  normal.
 
 ---
 
@@ -685,5 +696,4 @@ In order, the first that applies:
 
 ## 25. Open decisions (all DECIDE points)
 
-- APP-7 how to quit · B-18 width cap · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
-  format · PER-6 purging · PER-7 how far back Done shows
+- APP-7 how to quit · B-18 width cap

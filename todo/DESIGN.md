@@ -95,7 +95,8 @@ base URLs; without them (personal machine), nothing is detected.
 
 A single file per machine in `~/Library/Application Support/<app>/`, outside
 the repo and outside any synced folder. Atomic writes (write temp, rename).
-Format is an open question below.
+Format: a JSON file with a `version` field (simple, diffable, fine for
+thousands of items). Soft-deleted items are kept, never purged in v1.
 
 **Sync seam:** the app talks to a small store interface (load, save, observe).
 A sync adapter, if one is ever written, sits behind it and maps to the remote
@@ -210,9 +211,9 @@ There are only two: the **links menu** (`f`) and the **time question on done**
 `tw`, `tn`, `t-`; `t` followed by anything else shows a hint).
 
 Menus open **inline, below the task**, as a section of its card (same width, a
-divider, no box of their own), and push the tasks below down. `j`/`k` and
-`h`/`l` both move; Return picks, Esc closes. Their style (a vertical list or
-pills side by side) is still a switch in the prototype.
+divider, no box of their own), and push the tasks below down. They are a
+vertical list, one option per row with its key on the right; `j`/`k` move,
+Return picks, Esc closes. While a menu is open, every key belongs to it.
 
 ### Return
 
@@ -256,18 +257,8 @@ file in the repo is the source of truth.
 
 ## Open questions
 
-- **Bindings:** one hotkey for capture and one for the list, or one hotkey
-  whose panel does both? Which caps keys (via the hyper channel)? Check the
-  Keymap in `docs/keymap.md` first. `caps+Return` is the spike's today.
-- **Variants still open in the prototype:**
-  - menu style: a vertical list or pills side by side (both menus: links and
-    the time on done);
-  - motion speed.
-- **Capture:** should Tab first turn the clipboard suggestion into editable
-  text, before it steps the date?
-- **Storage format:** a JSON file (simple, diffable, fine for thousands of
-  items) or SQLite (queries, safer partial writes)? Leaning JSON until it hurts.
-- **History:** how long are done tasks kept, and is there a view for them?
+- **History beyond Done:** Done shows the last 7 days and loads older ones on
+  request; a view of its own, or reporting on logged time, may come later.
 - **Clipboard on macOS 26:** does reading it without a paste prompt the user?
   If so, check for a URL first and read only when the pill is accepted. Probe
   in the Swift spike.
@@ -327,3 +318,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **Links: kind-based hint letters, ordered links, references in titles become links, private windows by rule in v1** | Kind letters make `f g` a habit for the MR on review tasks; with Return opening the first link, the order matters; typing a Jira key or `!1234` should be enough to get the link; some links must open in a private window, which the browsers' own flags allow without permissions. | Position-only hints; unordered links; title keys as display-only chips; the default browser for everything in v1 |
 | 2026-12-14 | **`dd` on a heading deletes only the group's tasks in that time group**; no `gx`; no × on the pill | The same "a heading means its tasks here" rule everywhere, also for the most destructive key; nothing on other days is deleted unseen. `gx` duplicated Return and `f`. The × suggested clicking in a keyboard-only app. | `dd` deleting a whole group from one place |
 | 2026-12-14 | **No key hints in the UI** (only menu options show their keys); capture at the focus line, Shift+Return to save and open the board, → to edit the clipboard suggestion | The interface shows content, not instructions; hints took space and are only needed until the keys are known. A local Shift+Return doesn't depend on how the board hotkey is set up; the board hotkey then means "keep typing over there". → in an empty field has no other job and is how shells accept suggestions. | Hint text in capture; a confirmation toast; Tab accepting the suggestion |
+| 2026-12-14 | **Settled for v1:** `caps+Return` board and `caps+o` capture; vertical-list menus (`j`/`k` only); motion on regardless of Reduce Motion (a per-machine setting instead); JSON with a version field; no purging; Done shows 7 days with "older" on request; matched filter text highlighted | The remaining prototype variants and open questions, decided during the spec review. Motion stays on because the slides show where things go. | Pills menus; following Reduce Motion; SQLite; an unlimited Done column |
