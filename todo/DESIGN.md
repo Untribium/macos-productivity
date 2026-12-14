@@ -76,8 +76,10 @@ done state and no time of its own. Its tasks have those. A group is done when
 all its tasks are; its time is the sum of theirs. It appears wherever its tasks
 are (see "Split across days" under UI).
 
-**Due buckets** (shortcuts, stored as a date): today, tomorrow, end of week
-(Friday; on a Friday, see Open questions), next week (Monday), none. Overdue
+**Time groups:** Now (today and overdue), Tomorrow, This week, Next week,
+Later. Sending a task into a week sets that week's Friday (the work week);
+sending it to Later clears its date. Later also holds dated tasks beyond next
+week, which move up as their week arrives; undated ones never do. Overdue
 tasks show in Now; their date is not changed automatically.
 
 **Jira and GitLab:** links are recognised by pattern (`…/browse/ABC-123`,
@@ -108,8 +110,8 @@ remaining variants are switches there and are listed under Open questions.
 
 ### The board
 
-- **Columns in time:** Done | Now | Tomorrow | Rest of this week | Later | No
-  date. Now is today plus overdue.
+- **Columns in time:** Done | Now | Tomorrow | This week | Next week | Later.
+  Now is today plus overdue.
 - **A fixed focus line:** the focused task always sits at the same height; on
   `j`/`k` the column slides under it, on `h`/`l` the columns slide sideways.
   Everything moves smoothly (about 300 ms). Each column remembers its last
@@ -253,7 +255,6 @@ file in the repo is the source of truth.
 - **Return and `i`:** what they do on the board.
 - **Storage format:** a JSON file (simple, diffable, fine for thousands of
   items) or SQLite (queries, safer partial writes)? Leaning JSON until it hurts.
-- **"End of week" on a Friday:** today, or next Friday?
 - **History:** how long are done tasks kept, and is there a view for them?
 - **Links:** which browser and profile (e.g. a separate profile, incognito)
   each kind of link opens in, from the per-machine config.
@@ -301,3 +302,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-11-09 | **Scripted link handling, no AI** for "review <link>" | A pattern match on the URL is instant and always right; the title comes from the Jira/GitLab API. Apple's on-device model got simple dates wrong in a test. | An on-device or cloud model in the capture path |
 | 2026-11-09 | **Time spent asked on done, per task** (one by one for several) | Logged time is only useful if real; asking once and splitting or copying guesses. | Splitting one answer across tasks; copying it to each |
 | 2026-12-13 | **`o` = new task of its own, `O` = new task in the group** | The plain new task is the common case and gets the unshifted key, close to vim's `o` (a new line at the same level). Grouping is the deliberate, heavier move, like `HJKL` next to `hjkl`. | `O` meaning "above"; `o` creating groups |
+| 2026-12-14 | **Time groups: Now, Tomorrow, This week, Next week, Later**; a week means its Friday; Later means no date | Matches how work is planned: by work week. "Later" really meant "no particular day"; a fixed Monday piled everything up on one day. Undated tasks never resurfacing on their own is accepted for now. | "Rest of this week" with a day after tomorrow; Later as next Monday; a separate No date group |

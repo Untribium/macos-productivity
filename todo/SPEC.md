@@ -46,24 +46,28 @@ disagree, this spec wins.
   returns focus to it.
 - **APP-3** Two global hotkeys, registered as Carbon hotkeys on hyper chords
   re-emitted by the Hammerspoon fn layer (no permissions):
-  - one opens the board,
-  - one opens quick capture.
-  - **DECIDE** which caps keys. Proposal: `caps+Return` for the board (as
-    the spike), a free caps key for capture, checked against
-    `docs/keymap.md`.
+  - one opens the board, caps+Return
+  - one opens quick capture, caps+o
 - **APP-4** *(new)* Pressing the board hotkey while the board is open closes it.
   Pressing it while capture is open saves the capture and opens the board on
   the new task (CAP-6).
 - **APP-5** Esc on the board, with nothing else to clear, closes the board
   (see KEY-ESC).
-- **APP-6** *(new)* A click outside a panel closes it (pending changes are kept, as
-  with Esc).
-- **APP-7** *(new)* The menu bar item offers: Open board, Quick capture, Launch at
-  login (`SMAppService`), Quit.
-- **APP-8** *(new)* A URL scheme for scripting: `<app>://board`, `<app>://capture`,
-  `<app>://capture?title=…&due=…&link=…`.
+- **APP-6** *(new)* A panel closes when another app takes focus (as Spotlight
+  does); pending changes are kept, as with Esc.
+- **APP-7** *(new)* No menu bar and no menu bar item: a pure overlay, like
+  Spotlight. The app registers itself as a login item (`SMAppService`) on
+  first launch.
+  - **DECIDE** how to quit, since nothing else can. Proposal: `ZZ` on the
+    board.
+  - A menu bar item may come later if it turns out to be needed.
+- **APP-8** *(new)* A minimal URL scheme, as a development aid for scripted
+  tests (as the overlay spike used it): `<app>://board`, `<app>://capture`,
+  `<app>://quit`. No parameters.
 - **APP-9** No special permissions (no Accessibility, no Screen Recording).
   If a feature turns out to need one, it is a logged decision first.
+- **APP-10** *(new)* Keyboard only: no mouse interactions in v1 (no clicking
+  rows, pills or options). The only mouse-related rule is APP-6.
 
 ---
 
@@ -97,32 +101,34 @@ disagree, this spec wins.
   - *overdue*: before today
   - *today*
   - *tomorrow*
-  - *week*: after tomorrow, up to and including this Sunday
-  - *later*: after this Sunday
-  - *none*: no date
+  - *this week*: after tomorrow, up to and including this Sunday
+  - *next week*: Monday to Sunday of next week
+  - *later*: after next week, **or no date**
 - **TM-2** **Time groups** (the units shown and moved between), in order:
   - **Now** = overdue + today
   - **Tomorrow**
-  - **Rest of this week** = week
-  - **Later**
-  - **No date**
+  - **This week**
+  - **Next week**
+  - **Later** (dated tasks beyond next week, and undated tasks)
 - **TM-3** The date a task gets when moved into a time group:
   - Now → today
   - Tomorrow → tomorrow
-  - Rest of this week → Friday if Friday is after tomorrow, else the day
-    after tomorrow if that is still this week; if no day is left this week,
-    the group is skipped (it can't receive tasks)
-  - Later → the Monday after this week (if that is tomorrow, the Monday a
-    week later)
-  - No date → none
+  - This week → this Friday, if that is after tomorrow; otherwise the group
+    is skipped (it can't receive tasks; from Thursday on, the rest of the
+    week is Tomorrow or over)
+  - Next week → next week's Friday
+  - Later → **no date** (the date is cleared)
+- **TM-9** Dated tasks in Later move up on their own as their week arrives
+  (TM-8); undated tasks never do. Accepted for now: undated tasks can be
+  forgotten.
 - **TM-4** An overdue task keeps its date until changed; it is never moved
   automatically.
 - **TM-5** **Overdue rule:** for an overdue task, the first step later is
   *today* (it stays in Now, no longer overdue); the next step is Tomorrow.
 - **TM-6** Date labels: "today", "tomorrow", the weekday ("Fri") within 7
   days, else "Mon 23 Nov"; overdue shows "2d overdue" in the warning colour.
-- **TM-7** **DECIDE** "end of week" on a Friday. Proposal: the Friday a week
-  later.
+- **TM-7** "End of week" (`tw`) is this Friday if that is still ahead,
+  otherwise next week's Friday. On a Thursday, this Friday is tomorrow.
 - **TM-8** *(new)* The day changes at local midnight while the app runs: buckets
   recompute, nothing else changes.
 
@@ -132,11 +138,11 @@ disagree, this spec wins.
 
 - **B-1** Columns, left to right: **Done**, then time-group columns.
   - **DECIDE** column layout. Proposal: *stacked carousel*: the columns are
-    Done, Now, Tomorrow, Rest of this week, Later, No date; three slots are
+    Done, Now, Tomorrow, This week, Next week, Later; three slots are
     visible: the previous column on the left, the focused column in the
     middle, and **all later columns stacked vertically** on the right.
     Alternative: three fixed columns Done | Now | Upcoming (Upcoming holds the
-    four later time groups under headings), sliding or fixed.
+    later time groups under headings), sliding or fixed.
 - **B-2** The board opens on **Now**, focused on the first task.
 - **B-3** **Focus line:** a fixed horizontal line at about 46 % of the panel's
   height. The focused row's vertical centre always sits on it; the focused
@@ -227,8 +233,8 @@ disagree, this spec wins.
 
 - **SND-1** Sending changes the targets' dates; the view stays where it is,
   and the focus moves on per NAV-6.
-- **SND-2** One step along the time groups: Now → Tomorrow → Rest of this
-  week → Later → No date, skipping groups that can't receive tasks (TM-3),
+- **SND-2** One step along the time groups: Now → Tomorrow → This week →
+  Next week → Later, skipping groups that can't receive tasks (TM-3),
   with the overdue rule (TM-5).
 - **SND-3** `>>` / `<<`: send one step later / earlier, at once.
 - **SND-4** `<<` (and Shift+Tab when sending at once) on a task in Now marks
@@ -250,11 +256,12 @@ disagree, this spec wins.
   - Alternatives: send at once (like `>>`), or a pill that also sends 1 s
     after the last Tab (a draining bar in the pill).
 - **SND-6** `t` + letter sets the date directly, no menu:
-  `tt` today, `tm` tomorrow, `tw` end of week, `tn` next week (Monday),
-  `t-` no date. `t` followed by any other key shows a hint.
+  `tt` today, `tm` tomorrow, `tw` end of this week (TM-7), `tn` end of
+  next week (its Friday), `t-` no date (= Later). `t` followed by any other key shows a hint.
 - **SND-7** `==`: set today.
 - **SND-8** `+` / `-` (also `ctrl+a` / `ctrl+x`): the date one step later /
-  earlier along today, tomorrow, Friday, next Monday, a week after that.
+  earlier along today, tomorrow, this Friday, next week's Friday, then a
+  week at a time.
   Only open tasks.
 - **SND-9** `.` repeats the last send (`>>`, `<<`, Tab, `t`+letter, `==`) on
   the current targets.
@@ -416,7 +423,8 @@ disagree, this spec wins.
 - **CLP-4** Return on the empty field creates that task (or adds that link),
   with the link attached.
 - **CLP-5** Typed text becomes the title; the link stays attached.
-- **CLP-6** Backspace on the empty field, or clicking ×, drops the pill.
+- **CLP-6** Backspace on the empty field drops the pill (the × is only a
+  visual hint, APP-10).
 - **CLP-7** A pill stays offered until it is used (CLP-4/5) or dropped
   (CLP-6). Esc and closing the panel don't count.
 - **CLP-8** Editing an existing title never offers the pill.
@@ -434,8 +442,9 @@ disagree, this spec wins.
 - **CAP-1** One field, centred, near the top of the screen. Nothing else
   visible except the date pill, the clipboard pill and a short hint.
 - **CAP-2** The date pill shows the date the task will get ("→ today"),
-  starting at today. Tab / Shift+Tab step it: today → tomorrow → end of week
-  → next week → no date (wrapping).
+  starting at today. Tab / Shift+Tab step it along the time groups: today →
+  tomorrow → this week (Friday) → next week (Friday) → later (no date),
+  wrapping.
 - **CAP-3** Return saves the task (end of its time group) and closes the
   panel; focus returns to the previous app.
 - **CAP-4** *(new)* Return on an empty field with a clipboard pill creates the task
@@ -583,7 +592,7 @@ In order, the first that applies:
 
 ## 25. Open decisions (all DECIDE points)
 
-- APP-3 hotkeys · TM-7 end of week on Friday · B-1 column layout · B-18 panel
+- APP-7 how to quit · B-1 column layout · B-18 panel
   size · NAV-7 Return and `i` · MRK-4 lifted or dot · SND-5 Tab behaviour ·
   UND-4 undo across restarts · CAP-8 Tab and the
   clipboard suggestion · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
