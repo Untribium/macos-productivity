@@ -542,6 +542,9 @@ In order, the first that applies:
   animate with the same timing.
 - **MOT-6** *(new)* With macOS Reduce Motion on, slides become cross-fades.
   **DECIDE** Proposal: follow the system setting.
+- **MOT-7** The item being moved is drawn **in front of** the items it passes
+  (e.g. `K` moving a task up over the one above it), for the whole animation.
+  (The prototype gets this wrong: the moved task slides behind.)
 
 ---
 
