@@ -4,8 +4,8 @@ A keyboard-driven todo app for open points at work, built on `OverlayKit`
 (layer 6, `docs/keymap.md`; framework in `overlay/DESIGN.md`).
 
 **Status:** design. The UI is worked out in a clickable prototype
-(`prototype/todo-vim.html`, see Prototype); nothing is built in Swift yet. Name
-is a placeholder.
+(`prototype/todo-vim.html`, see Prototype); the behaviour to build is in
+`SPEC.md` (in review). Nothing is built in Swift yet. Name is a placeholder.
 
 ---
 
@@ -62,7 +62,7 @@ History beyond that is an open question.
 | `due` | date? | a **day**, no time. Menus and keys are shortcuts that resolve to a date |
 | `done` | bool | the only status |
 | `doneAt` | timestamp? | |
-| `spent` | minutes? | logged when the task is done (or with `s`) |
+| `spent` | minutes? | asked when the task is marked done |
 | `links` | [{url, title?}] | Jira tickets, merge requests, Webex spaces, anything |
 | `parent` | id? | the group a task belongs to; one level only |
 | `group` | bool | the item is a group heading, not a task (see below) |
@@ -150,10 +150,10 @@ remaining variants are switches there and are listed under Open questions.
 
 ### Groups
 
-- `o` on a task turns it into a group of two (the group takes its title) and
-  adds a new task; `o` inside a group adds a task to it. `O` adds a task of its
-  own above. A new task left empty is discarded, and a group made by that `o`
-  turns back into the plain task.
+- `O` on a task turns it into a group of two (the group takes its title) and
+  adds a new task; `O` inside a group adds a task to it. `o` adds a task of
+  its own below (below the whole group, if inside one). A new task left empty
+  is discarded, and a group made by that `O` turns back into the plain task.
 - **Split across days:** a group shows in every column where it has a task,
   with only that day's tasks and a small line for the rest (`→ 2 later ·
   ✓ 1 done`; Return unfolds it). This includes Done.
@@ -164,32 +164,44 @@ remaining variants are switches there and are listed under Open questions.
 
 ### Done and time
 
-- `x` marks done and asks for the time spent: 0 none/skip, 1 15m, 2 30m, 3 1h,
+- `x` marks done and asks for the time spent: 0 skip, 1 15m, 2 30m, 3 1h,
   4 2h, 5 half day, 6 full day (digits shown next to the options). `x 3` is
   "done, an hour".
 - **Several tasks** (marks, or a group heading) are asked **one by one**: the
   header names the current task, which is highlighted. Return or a digit
   handles it and moves on, `Shift+Return`/`Shift+digit` applies the choice to
   all the rest, Esc stops (handled tasks stay done). One undo step.
-- `s` logs time without marking done, the same way.
+- Time is only asked on done; there is no separate key to log it.
 
 ### Links
 
-- `f` (or Return, or `gx`) opens the links menu below the task: short labels
+- `f` (or `gx`) opens the links menu below the task: short labels
   with hint letters; Return opens the selected link, a letter opens its link.
   `f` again closes it, as in Vimium. Opening a browser always takes this one
   confirming key, so a wrong link never opens by accident.
 - **"+ add"** (or `o`) adds a link; `x` (or `dd`) removes the selected one.
 - **Clipboard:** a fresh link on the clipboard is offered as a pill
-  (`↗ gitlab !431 ×`) wherever a link or a task is created: quick capture and
-  adding a link. The placeholder shows the title Return would create. Typing
+  (`↗ gitlab !431 ×`) wherever a link or a task is created: quick capture, a
+  new task with `o`/`O` (the link goes on the new task, also inside a group),
+  and adding a link. Editing an existing title never offers it. The placeholder shows the title Return would create. Typing
   keeps the link attached; Backspace on the empty field or the × drops it. The
   pill stays offered until used or dropped (Esc doesn't count).
 
 ### Menus
 
+There are only two: the **links menu** (`f`) and the **time question on done**
+(`x`). The date has no menu: `t` plus a letter sets it directly (`tt`, `tm`,
+`tw`, `tn`, `t-`; `t` followed by anything else shows a hint).
+
 Menus open **inline, below the task**, as a section of its card (same width, a
-divider, no box of their own), and push the tasks below down.
+divider, no box of their own), and push the tasks below down. `j`/`k` and
+`h`/`l` both move; Return picks, Esc closes. Their style (a vertical list or
+pills side by side) is still a switch in the prototype.
+
+### Return and `i`
+
+Return is not mapped on the board for now (on a "+N" line it still unfolds the
+tasks shown there). What Return and `i` should do is an open question.
 
 ### Quick capture
 
@@ -231,14 +243,14 @@ file in the repo is the source of truth.
 - **Variants still open in the prototype:**
   - columns: the stacked carousel (later columns stacked on the right) or
     Done | Now | Upcoming, sliding or fixed;
-  - menus: separate (`t`, `s`, `f`) or one live sheet (Links, Due, Time; `h`/`l`
-    change values directly, one owner per key: `t m w n -` date, digits time,
-    `o x` links);
+  - menu style: a vertical list or pills side by side (both menus: links and
+    the time on done);
   - Tab in the list: send at once, or a date pill that sends on the next key
     or after a second (with marks, every marked task shows its own pill);
   - Lifted or dot marks; three panes or one card per task; motion speed.
 - **Capture:** should Tab first turn the clipboard suggestion into editable
-  text, before it steps the date? Should `o`/`O` offer the clipboard pill too?
+  text, before it steps the date?
+- **Return and `i`:** what they do on the board.
 - **Storage format:** a JSON file (simple, diffable, fine for thousands of
   items) or SQLite (queries, safer partial writes)? Leaning JSON until it hurts.
 - **"End of week" on a Friday:** today, or next Friday?
@@ -288,3 +300,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-11-09 | **Links through an inline menu, always confirmed** (`f`, Return) | Opening a browser leaves the app; one confirming key prevents opening the wrong link. Matches Vimium/qutebrowser's `f`. | Opening the only link directly |
 | 2026-11-09 | **Scripted link handling, no AI** for "review <link>" | A pattern match on the URL is instant and always right; the title comes from the Jira/GitLab API. Apple's on-device model got simple dates wrong in a test. | An on-device or cloud model in the capture path |
 | 2026-11-09 | **Time spent asked on done, per task** (one by one for several) | Logged time is only useful if real; asking once and splitting or copying guesses. | Splitting one answer across tasks; copying it to each |
+| 2026-12-13 | **`o` = new task of its own, `O` = new task in the group** | The plain new task is the common case and gets the unshifted key, close to vim's `o` (a new line at the same level). Grouping is the deliberate, heavier move, like `HJKL` next to `hjkl`. | `O` meaning "above"; `o` creating groups |

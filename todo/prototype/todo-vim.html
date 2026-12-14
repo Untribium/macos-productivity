@@ -240,10 +240,13 @@ body {
 @keyframes pdrain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .row.pending { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
 .block:has(> .row.head.pending) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-/* inside a menu row the pill is smaller, to sit with the 13.5px field text */
-.menu .pill { font-size: 10.5px; padding: 2px 4px 2px 7px; gap: 3px; }
+/* a new task's title with a clipboard pill (o / O): pill and field side by side */
+.ttl.withpill { display: flex; align-items: center; gap: 6px; }
+.ttl.withpill input, .ttl.withpill .fnormal { flex: 1; min-width: 0; }
+/* inside a menu row or a task row the pill is smaller, to sit with the field text */
+.ttl .pill, .menu .pill { font-size: 10.5px; padding: 2px 4px 2px 7px; gap: 3px; }
 
-/* x / s on several tasks: the one being asked about */
+/* x on several tasks: the one being asked about */
 .pane .row.asking, .block.focus .row.asking { background: color-mix(in srgb, var(--accent) 22%, var(--glass)); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 
 /* menus: inline in the list (below the focused task, the card's full width,
@@ -263,29 +266,20 @@ body {
 .menu .mi.add { align-items: center; justify-content: flex-start; gap: 8px; }
 .menu .mi.add input, .menu .mi.add .fnormal { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fg); font: 13.5px var(--sans); padding: 0; }
 .menu .mhint { font: 11px var(--mono); color: var(--faint); padding: 4px 8px 2px; }
-/* the sheet: one row per section, options side by side */
-.menu.sheet { padding-bottom: 6px; }
-.menu.sheet .srow { display: flex; align-items: baseline; gap: 10px; padding: 4px 8px; border-radius: 6px; }
-.menu.sheet .srow.on { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-.menu.sheet .sl { flex: none; width: 46px; font: 500 10.5px var(--ui); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
-.menu.sheet .srow.on .sl { color: var(--accent); }
-.menu.sheet .sopts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 4px; min-width: 0; flex: 1; }
-.menu.sheet .so { font: 12.5px var(--sans); padding: 2px 7px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
-.menu.sheet .so.cur { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.menu.sheet .so.val { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--fg); }
-.menu.sheet .srow.on .so.sel { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--fg); }
-.menu.sheet .so.add { color: var(--faint); }
-.menu.sheet .so.none { color: var(--faint); padding-left: 0; }
-.menu.sheet .so kbd { font: 600 10.5px var(--mono); color: var(--accent); margin-left: 5px; }
-.menu.sheet .mi.add { display: inline-flex; flex: 1; min-width: 160px; padding: 0 4px; }
+/* "Menu style: Pills": the options side by side in one wrapping row */
+.menu .mpills { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 8px 2px; }
+.menu .so { font: 12.5px var(--sans); padding: 2px 8px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
+.menu .so.cur { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.menu .so.sel { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--fg); }
+.menu .so.add { color: var(--faint); }
+.menu .so.add.sel { color: var(--fg); }
+.menu .so kbd { font: 600 10.5px var(--mono); color: var(--accent); margin-left: 5px; }
 .menu .mh { font: 600 11px var(--ui); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 6px 10px 4px; }
 .menu .mi { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; font-size: 14px; }
 .menu .mi span { font: 12px var(--mono); color: var(--muted); }
 .menu .mi kbd { font: 600 12px var(--mono); color: var(--accent); margin-left: 6px; }
 .menu .mi.on { background: var(--accent); color: var(--accent-ink); }
 .menu .mi.on span, .menu .mi.on kbd { color: var(--accent-ink); opacity: .85; }
-
-/* item view */
 
 /* status line */
 .status { display: flex; gap: 10px; align-items: center; padding: 8px 14px; font: 12px var(--mono); color: var(--muted); min-height: 36px; }
@@ -349,10 +343,10 @@ button.reset:focus-visible { outline: 2px solid var(--focus-edge); }
       <div id="qs"></div>
       <p class="note"><b>,</b> moves the keyboard here (back to the question you were on): <b>j k</b> pick a question, <b>h l</b> change it, <b>Esc</b> or <b>,</b> back.</p>
       <p class="note" id="rmnote" hidden>macOS Reduce Motion is on. This prototype ignores it so you can judge the motion; the Motion switch sets it.</p>
-      <p class="note">Sample data, relative to today. While the overlay is closed, <b>Return</b> stands in for caps+Return and <b>c</b> for quick capture. In capture, <b>Return</b> saves and closes, <b>⌃Return</b> (caps+Return) saves and opens the list. <b>Clipboard (fake)</b> stands in for a copied link: capture offers it once as a pill at the start of the field, with the task it would make as the placeholder. Return on an empty field makes that task, typed text gets the link attached, <b>Backspace</b> on the empty field (or the pill's ×) drops it. "URL (unreadable)" is macOS only telling us there is a link. Tasks have no detail view: <b>f</b> or <b>Return</b> manages links (+ add or o adds, x removes). <b>Done</b> shows a group as soon as one of its tasks is done, with a "→ N open" line for the rest.</p>
-      <p class="note"><b>Groups:</b> <b>o</b> on a task makes it a group of two (empty again: back to a plain task); <b>O</b> adds a task of its own. A heading stands for its tasks here. <b>Text fields:</b> Esc on an empty field leaves at once. With text, Esc once for normal mode in the field (<b>h l</b>, <b>i a</b>), Esc again saves and leaves.</p>
-      <p class="note"><b>Space</b> marks tasks; actions then apply to the marks. <b>&gt;&gt;</b>, <b>Tab</b>, <b>t</b>+letter and <b>==</b> send tasks and you stay put (marks stay, so Tab Tab Tab keeps pushing). <b>H J K L</b> move them and you go along. <b>Tab in the list</b> (date pill): without marks, Tab shows where the task will go ("→ tomorrow") and it stays put; Tab Tab steps on, ⇧Tab back, the next key sends it (or, with the timer, 1 s after the last Tab), Esc cancels. With marks Tab sends at once. <b>f</b> opens a link: a menu below the task, Return or the link's letter (also <b>gx</b>).</p>
-      <p class="note"><b>Menus: One sheet</b> puts due, time and links in one sheet below the task, a row each: <b>Return</b> opens all three (Links first), <b>t s f</b> only their own row (<b>s f</b> again: close; <b>j k</b> grow it to all three), <b>j k</b> pick the row, <b>h l</b> change the value directly. Every key means one thing in the whole sheet: <b>t m w n -</b> the date, <b>0–6</b> the time, <b>o x</b> add / remove a link, from any row. <b>Esc</b> or <b>Return</b> close and keep it (one <b>u</b> undoes the session; a new date sends the task on close). On Links, <b>Return</b> opens. <b>x</b> is a confirm: <b>Return</b> marks done, <b>Esc</b> cancels. <b>x</b> or <b>s</b> on several tasks (marks, a heading) asks one task at a time: <b>Return</b> each, <b>⇧Return</b> all the rest, <b>Esc</b> stops.</p>
+      <p class="note">Sample data, relative to today. While the overlay is closed, <b>Return</b> stands in for caps+Return and <b>c</b> for quick capture. In capture, <b>Return</b> saves and closes, <b>⌃Return</b> (caps+Return) saves and opens the list. <b>Clipboard (fake)</b> stands in for a copied link: capture offers it once as a pill at the start of the field, with the task it would make as the placeholder. Return on an empty field makes that task, typed text gets the link attached, <b>Backspace</b> on the empty field (or the pill's ×) drops it. "URL (unreadable)" is macOS only telling us there is a link. Tasks have no detail view: <b>f</b> manages links (+ add or o adds, x removes). <b>Return</b> isn't mapped yet. <b>Done</b> shows a group as soon as one of its tasks is done, with a "→ N open" line for the rest.</p>
+      <p class="note"><b>Groups:</b> <b>O</b> on a task makes it a group of two (empty again: back to a plain task), inside a group adds a task to it; <b>o</b> adds a task of its own below. Both offer a clipboard link as a pill, as capture does. A heading stands for its tasks here. <b>Text fields:</b> Esc on an empty field leaves at once. With text, Esc once for normal mode in the field (<b>h l</b>, <b>i a</b>), Esc again saves and leaves.</p>
+      <p class="note"><b>Space</b> marks tasks; actions then apply to the marks. <b>&gt;&gt;</b>, <b>Tab</b>, <b>t</b>+letter and <b>==</b> send tasks and you stay put (marks stay, so Tab Tab Tab keeps pushing). <b>H J K L</b> move them and you go along. <b>Tab in the list</b> (date pill): without marks, Tab shows where the task will go ("→ tomorrow") and it stays put; Tab Tab steps on, ⇧Tab back, the next key sends it (or, with the timer, 1 s after the last Tab), Esc cancels. With marks, every marked task shows its own pill. <b>f</b> opens a link: a menu below the task, Return or the link's letter (also <b>gx</b>).</p>
+      <p class="note"><b>Menu style</b>: the links menu (<b>f</b>) and the time question on done (<b>x</b>) as a vertical list or as pills; <b>j k</b> and <b>h l</b> both move, <b>Return</b> picks, <b>Esc</b> closes. <b>x</b> on several tasks (marks, a heading) asks one task at a time: <b>Return</b> or a digit each, <b>⇧Return</b> all the rest, <b>Esc</b> stops. <b>t</b> + a letter sets the date directly, no menu.</p>
       <button class="reset" id="reset" type="button">Reset sample data</button>
     </div>
     <details class="card keycard">
@@ -457,7 +451,7 @@ const S = {
   colFocus: {},        // the row each column had focused last, so h l come back to it
   colTy: {},           // fixed layout: where each column last sat, so it stays put once you leave it
   railIdx: null, railLast: 0,
-  set: { moving: "stack", chrome: "cards", marks: "lift", menus: "separate", tab: "pill", motion: "normal", clip: "none" },
+  set: { moving: "stack", chrome: "cards", marks: "lift", mstyle: "list", tab: "pill", motion: "normal", clip: "none" },
   pend: null,          // Tab with the date pill: { ids, head, steps, row, started } until it is sent or cancelled
   clipSeq: 0, clipOffered: -1,   // fake clipboard: each switch to a link is a new copy; a copy is offered once
 };
@@ -465,7 +459,7 @@ const QS = [
   { key: "moving", label: "Columns: moving", opts: [["stack", "Carousel, later ones stacked"], ["flat", "Done | Now | Upcoming, sliding"], ["fixed", "Done | Now | Upcoming, fixed"]] },
   { key: "chrome", label: "Columns: windows", opts: [["cards", "Each task its own pane"], ["panes", "Three panes"]] },
   { key: "marks", label: "Marked tasks", opts: [["lift", "Lifted"], ["dot", "Dot"]] },
-  { key: "menus", label: "Menus", opts: [["separate", "Separate (t, s, f)"], ["sheet", "One sheet"]] },
+  { key: "mstyle", label: "Menu style", opts: [["list", "Vertical list"], ["pills", "Pills"]] },
   { key: "tab", label: "Tab in the list", opts: [["send", "Send at once"], ["pill", "Date pill, sends on next key"], ["timer", "Date pill, sends after 1 s"]] },
   { key: "motion", label: "Motion", opts: [["off", "Off"], ["normal", "Normal"], ["slow", "Slow"]] },
   { key: "clip", label: "Clipboard (fake)", opts: [["none", "Empty"], ["gitlab", "GitLab MR"], ["jira", "Jira ticket"], ["webex", "Webex space"], ["url", "URL (unreadable)"]] },
@@ -637,33 +631,28 @@ function markDone(ts, spent) {
     (ts.length > 1 ? `${plural(ts.length, "task")} done` : "Done") + (spent != null ? ` · ${spentLabel(spent)}` : ""));
   unmark(ts);
 }
-// ---------- several tasks (x or s with marks, or on a group heading) are asked
-// ONE BY ONE: the time menu (or the sheet's Time row) stays open, its header names
+// ---------- several tasks (x with marks, or on a group heading) are asked
+// ONE BY ONE: the time menu stays open, its header names
 // the current task, which is highlighted. Return (or a digit) handles it and moves
 // on; shift+Return (or shift+digit) applies to all the rest; Esc stops (handled
 // ones stay done, the rest stay open). The whole run is one undo step.
 const runCur = () => { const r = S.menu && S.menu.run; return r ? byId(r.ids[r.i]) : null; };
 const isAsking = t => { const c = runCur(); return !!c && c.id === t.id; };
-function startRun(m, ids, then) {
+function startRun(m, ids) {
   if (ids.length < 2) return;
-  m.run = { ids, i: 0, then, n: ids.length, items: JSON.stringify(S.items), snap: snapshot(), undoLen: S.undo.length };
+  m.run = { ids, i: 0, n: ids.length, items: JSON.stringify(S.items), snap: snapshot(), undoLen: S.undo.length };
 }
 // the time option a task starts on: what it has logged, else 15m
 const startTime = (t, opts) => { const i = t && t.spent != null ? opts.findIndex(o => o[1] === t.spent) : -1; return i >= 0 ? i : 1; };
 function runApply(v, all) {
   const r = S.menu.run, ts = (all ? r.ids.slice(r.i) : [r.ids[r.i]]).map(byId).filter(Boolean);
-  ts.forEach(t => {
-    if (r.then === "done") { t.status = "done"; t.doneAt = TODAY; if (v != null) t.spent = v; }
-    else t.spent = v;
-  });
-  if (r.then === "done") unmark(ts);
+  ts.forEach(t => { t.status = "done"; t.doneAt = TODAY; if (v != null) t.spent = v; });
+  unmark(ts);
   r.i += all ? r.ids.length - r.i : 1;
   if (r.i >= r.ids.length) return runEnd(false);
   // the next task starts on its own logged time, else 15m
-  const c = runCur();
-  if (S.menu.type === "sheet") S.menu.idx.time = startTime(c, SHEET_TIME(S.menu.then));
-  else S.menu.index = startTime(c, TIME_OPTS(S.menu.then));
-  say(`${r.i} of ${r.n} ${r.then === "done" ? "done" : "logged"}`);
+  S.menu.index = startTime(runCur(), TIME_OPTS());
+  say(`${r.i} of ${r.n} done`);
 }
 function runEnd(stopped) {
   const r = S.menu.run; closeMenu();
@@ -671,7 +660,7 @@ function runEnd(stopped) {
   S.undo.length = r.undoLen;
   if (changed) { S.undo.push(r.snap); S.redo = []; }
   const left = r.n - r.i;
-  say(`${r.i} of ${r.n} ${r.then === "done" ? "done" : "logged"}${stopped && left ? ` · ${left} left ${r.then === "done" ? "open" : "as they were"}` : ""}${changed ? " · u undoes the run" : ""}`);
+  say(`${r.i} of ${r.n} done${stopped && left ? ` · ${left} left open` : ""}${changed ? " · u undoes the run" : ""}`);
 }
 
 // x: done (asks the time spent); on done tasks: reopen. ts are tasks (see tasksOf).
@@ -680,8 +669,7 @@ function toggleDone(ts) {
   if (!ts.length) return say("Nothing open here");
   if (ts.every(t => !isOpen(t))) { unmark(ts); return mutate(() => ts.forEach(t => { t.status = "open"; t.doneAt = null; }), ts.length > 1 ? `${plural(ts.length, "task")} reopened` : "Reopened"); }
   unmark(ts.filter(t => !isOpen(t)));
-  if (sheetOn()) return openSheet("time", { then: "done", time: ts.filter(isOpen) });
-  openMenu("time", ts.filter(isOpen).map(t => t.id), "done");
+  openMenu("time", ts.filter(isOpen).map(t => t.id));
 }
 // dd: a group goes with its tasks; a group whose last task goes, goes too
 function remove(ts) {
@@ -725,7 +713,7 @@ function send(ts, dir) {
   if (!ts.length) return say("Nothing to send here");
   S.last = x => send(tasksOf(x), dir);
   const toDone = ts.filter(t => isOpen(t) && dir < 0 && stepOf(t) === 0);
-  const moves = ts.filter(t => !toDone.includes(t)).map(t => [t, stepTo(stepOf(t), dir)]).filter(m => m[1]);
+  const moves = ts.filter(t => !toDone.includes(t)).map(t => [t, targetOf(t, dir)]).filter(m => m[1]);   // targetOf: overdue → today first
   if (moves.length) mutate(() => moves.forEach(([t, s]) => dateTasks([t], s.d)),
     moves.length === 1 ? `→ ${GROUPS[moves[0][1].g].label}${moves[0][1].d ? ` (${dueLabel(moves[0][1].d)})` : ""}` : `${plural(moves.length, "task")} sent ${dir > 0 ? "later" : "earlier"}`);
   else if (!toDone.length) say(dir > 0 ? "Already as late as it goes" : "Already done");
@@ -792,10 +780,11 @@ function pendCommit() {
   sendSteps(p.ids.map(byId).filter(Boolean), p.steps);
   if (S.view === "list") ensureFocus();
 }
-// ---------- menus: due (t + letter), time spent, links
-const DUE_OPTS = () => [["Today", TODAY, "t"], ["Tomorrow", TOMORROW, "m"], ["End of week", EOW, "w"], ["Next week", NEXT_MON, "n"], ["No date", null, "-"]];
-// none / skip first, so the digits match: 0 none, 1 15m … 6 1d
-const TIME_OPTS = then => [[then === "done" ? "Skip" : "None", null], ["15 min", 15], ["30 min", 30], ["1 hour", 60], ["2 hours", 120], ["Half day", 240], ["Full day", 480]];
+// ---------- t + a letter: the date directly, no menu (tx: a quiet alias of t-)
+const DUE_KEYS = () => ({ t: TODAY, m: TOMORROW, w: EOW, n: NEXT_MON, "-": null, x: null });
+// ---------- menus: the time question on done (x), and links (f)
+// skip first, so the digits match: 0 skip, 1 15m … 6 1d
+const TIME_OPTS = () => [["Skip", null], ["15 min", 15], ["30 min", 30], ["1 hour", 60], ["2 hours", 120], ["Half day", 240], ["Full day", 480]];
 // f: links get a short label and a hint letter (home row first; never h j k l,
 // and not d or o, which remove and add links in the menu)
 const HINTS = "asgqwertyuipzcvbnm";  // no f (closes the menu, as in Vimium), no x (removes a link)
@@ -812,17 +801,14 @@ function linkLabel(l) {
 // the links, then "+ add" on a task (o is its key)
 const LINK_OPTS = () => S.menu.links.map((l, i) => [l.label, l.url, HINTS[i]])
   .concat(isGroup(byId(S.menu.ids[0])) ? [] : [["+ add", "add", "o"]]);
-const menuOpts = () => S.menu.type === "due" ? DUE_OPTS() : S.menu.type === "links" ? LINK_OPTS() : TIME_OPTS(S.menu.then);
-function openMenu(type, ids, then) {
+const menuOpts = () => S.menu.type === "links" ? LINK_OPTS() : TIME_OPTS();
+// links: the link entries; time: the tasks to mark done (several: one by one)
+function openMenu(type, ids, links) {
   if (!ids.length) return say("Nothing here");
-  const one = ids.length === 1 ? byId(ids[0]) : null;
-  S.menu = { type, ids, then, index: 0, links: type === "links" ? then : null };
+  S.menu = { type, ids, index: 0, links: type === "links" ? links : null };
   if (type === "time") {
-    startRun(S.menu, ids, then === "done" ? "done" : "log");
-    S.menu.index = startTime(one || runCur(), TIME_OPTS(then));
-  } else {
-    const cur = one && type === "due" ? one.due : undefined;
-    S.menu.index = Math.max(0, menuOpts().findIndex(o => o[1] === cur));
+    startRun(S.menu, ids);
+    S.menu.index = startTime(ids.length === 1 ? byId(ids[0]) : runCur(), TIME_OPTS());
   }
   S.mode = "menu";
 }
@@ -831,15 +817,13 @@ function pick(i, all) {
   const o = menuOpts()[i]; if (!o) return;
   if (S.menu.run) return runApply(o[1], all);
   if (S.menu.type === "links" && o[1] === "add") return addLink();
-  const m = S.menu, ts = m.ids.map(byId).filter(Boolean); closeMenu();
+  const m = S.menu; closeMenu();
   if (m.type === "links") return openLink(o[1]);
-  if (m.type === "due") return setDue(ts, o[1]);
-  if (m.then === "done") return markDone(ts, o[1]);
-  mutate(() => ts.forEach(t => { t.spent = o[1]; }), o[1] == null ? "Time cleared" : `Time spent: ${spentLabel(o[1])}`);
+  markDone(m.ids.map(byId).filter(Boolean), o[1]);
 }
-// shift: shift held (shift+Return, and shift+digit arrives as "⇧3")
+// shift: shift held (shift+Return, and shift+digit arrives as "⇧3"). j k and
+// h l both move, in either menu style (the list reads down, the pills across).
 function menuKey(k, shift) {
-  if (S.menu.type === "sheet") return sheetKey(k, shift);
   if (S.menu.type === "links") {
     const dd = S.menu.d; S.menu.d = false;
     if (k === "o") return addLink();
@@ -848,16 +832,15 @@ function menuKey(k, shift) {
     if (k === "d") { if (dd) removeLink(); else { S.menu.d = true; say("d: dd (or x) removes the selected link"); } return; }
   }
   const n = menuOpts().length;
-  if (!n) { if (k === "Escape" || k === "h") { closeMenu(); say(""); } return; }
-  if (k === "j" || k === "ArrowDown") S.menu.index = (S.menu.index + 1) % n;
-  else if (k === "k" || k === "ArrowUp") S.menu.index = (S.menu.index + n - 1) % n;
-  else if (k === "Enter" || k === "l") pick(S.menu.index, shift && k === "Enter");
+  if (!n) { if (k === "Escape") { closeMenu(); say(""); } return; }
+  if (["j", "l", "ArrowDown", "ArrowRight"].includes(k)) S.menu.index = (S.menu.index + 1) % n;
+  else if (["k", "h", "ArrowUp", "ArrowLeft"].includes(k)) S.menu.index = (S.menu.index + n - 1) % n;
+  else if (k === "Enter") pick(S.menu.index, shift);
   else if (S.menu.type === "time" && /^[0-9]$/.test(k)) pick(+k);
   else if (S.menu.type === "time" && /^⇧[0-9]$/.test(k)) pick(+k[1], true);
   else if (/^[1-9]$/.test(k)) pick(+k - 1);
-  else if (S.menu.run && (k === "Escape" || k === "h")) runEnd(true);
-  else if (k === "Escape" || k === "h") { closeMenu(); say("Cancelled"); }
-  else if (S.menu.type === "due" && k === "x") pick(menuOpts().findIndex(o => o[1] === null));   // tx: quiet alias of t-
+  else if (S.menu.run && k === "Escape") runEnd(true);
+  else if (k === "Escape") { closeMenu(); say("Cancelled"); }
   else { const i = menuOpts().findIndex(o => o[2] === k); if (i >= 0) pick(i); }
 }
 // f (or gx): always a menu, even for one link, so a browser never opens on the
@@ -891,183 +874,20 @@ function removeLink() {
   const msg = S.msg; followLink(at); S.msg = msg;
 }
 
-// ---------- the sheet ("Menus: One sheet"): due, time and links as one row each
-// below the task. A live sheet: on the Due and Time rows h l change the value
-// directly (the selection IS the value), j k change rows, and Esc or Return close
-// it, keeping what was set (vim: closing never reverts, u does). The values are
-// held in the sheet and written in one step on close, so the whole session is one
-// undo step and the task stays put on the board until then (then it is sent).
-// The Links row is an action row: Return opens the selected link. Every key has
-// ONE meaning in the whole sheet, whatever row is selected: t m w n set the date,
-// - clears it, 0-6 set the time, o adds a link, x removes the selected one. t s f
-// open the sheet on their row (s and f again close it; t is "today" inside).
-// x (done) opens only the Time row: a confirm, Return marks done, Esc cancels.
-const sheetOn = () => S.set.menus === "sheet";
-const SHEET_DUE = () => [["today", TODAY, "t"], ["tomorrow", TOMORROW, "m"], [WD[parseIso(EOW).getDay()], EOW, "w"], ["next wk", NEXT_MON, "n"], ["none", null, "-"]];
-const SHEET_TIME = then => [[then === "done" ? "skip" : "none", null], ["15m", 15], ["30m", 30], ["1h", 60], ["2h", 120], ["½d", 240], ["1d", 480]];
-function sheetOpts(row) {
-  const m = S.menu;
-  if (row === "due") return SHEET_DUE();
-  if (row === "time") return SHEET_TIME(m.then);
-  const host = byId(m.linkHost);
-  return m.links.map(l => [l.label, l.url]).concat(host && !isGroup(host) ? [["+ add", "add"]] : []);
-}
-// o: { then: "done", time: tasks } for x; else the targets decide. Links come
-// first (the most used row). s on several tasks (or x) gives a Time-only sheet
-// that steps through them one by one (the run above).
-function openSheet(row, o = {}) {
-  const t = byId(S.focus), tg = targets();
-  if (!t && !tg.length) return say("Nothing here");
-  let then = o.then || "log";
-  const time = o.time || (!S.marks.size && isGroup(t) ? tasksOf([t]).filter(isOpen) : tasksOf(tg).filter(x => !isGroup(x)));
-  const stepping = time.length > 1 && (then === "done" || row === "time");
-  const due = then === "done" || stepping ? [] : tasksOf(tg);
-  const links = then === "done" || stepping || !t ? [] : linksOf(t);
-  // t s f show only their own row (o.only); Return shows all three. j k on a
-  // single row expand it to the full sheet, so nothing is out of reach.
-  const prev = S.menu && S.menu.type === "sheet" ? S.menu : null;
-  const full = then === "done" || stepping ? null : ["links", "due", "time"];
-  const rows = !full ? ["time"] : o.only ? [row] : prev && o.link != null ? prev.rows : full;
-  S.menu = { type: "sheet", then, rows, full, row: Math.max(0, rows.indexOf(row)),
-    due: due.map(x => x.id), time: time.map(x => x.id), links, linkHost: t ? t.id : null,
-    idx: { due: -1, time: -1, links: 0 }, pend: { due: undefined, time: undefined }, d: false };
-  // each row starts on the current value: no date starts on "none", no time on
-  // "none" (left of 15m); several tasks with different values start on nothing
-  const same = vals => vals.length && vals.every(v => v === vals[0]) ? vals[0] : undefined;
-  const cd = same(due.map(x => x.due)), ct = same(time.map(x => x.spent == null ? null : x.spent));
-  if (cd !== undefined) S.menu.idx.due = SHEET_DUE().findIndex(x => x[1] === cd);
-  if (stepping) { startRun(S.menu, time.map(x => x.id), then === "done" ? "done" : "log"); S.menu.idx.time = startTime(runCur(), SHEET_TIME(then)); }
-  else if (then === "done") S.menu.idx.time = startTime(time[0], SHEET_TIME(then));   // x: 15m unless already logged
-  else if (ct !== undefined) S.menu.idx.time = SHEET_TIME(then).findIndex(x => x[1] === ct);
-  if (o.link != null) S.menu.idx.links = Math.max(0, Math.min(o.link, sheetOpts("links").length - 1));
-  // adding or removing a link reopens the sheet: what was set so far carries over
-  if (prev && o.link != null) { S.menu.pend = prev.pend; S.menu.idx.due = prev.idx.due; S.menu.idx.time = prev.idx.time; }
-  S.mode = "menu";
-  say(S.menu.run ? "h l or 0–6 pick · Return: this one · ⇧Return: all the rest · Esc stops" : rows.length === 1 ? "h l or 0–6 pick the time · Return marks done · Esc cancels" : "");
-}
-// the current value of a row, for one task (undefined: none to show)
-function sheetCur(row) {
-  const m = S.menu, ids = row === "due" ? m.due : m.run ? [m.run.ids[m.run.i]] : m.time;
-  if (ids.length !== 1) return undefined;
-  const t = byId(ids[0]); return row === "due" ? t.due : t.spent;
-}
-function sheetKey(k, shift) {
-  const m = S.menu, row = m.rows[m.row], dd = m.d, confirm = m.then === "done" || !!m.run; m.d = false;
-  // several tasks in a full sheet: their time is logged one by one, not here
-  const multi = !confirm && m.time.length > 1;
-  const stop = () => m.run ? runEnd(true) : (closeMenu(), say("Cancelled"));
-  if (k === "Escape") return confirm ? stop() : sheetClose();
-  if (multi && (k === "s" || (k === "Enter" && row === "time"))) { sheetClose(); return openSheet("time"); }
-  // s and f: their row (again: close); t is a date letter in the sheet (today)
-  const jump = { s: "time", f: "links" }[k];
-  if (jump) {
-    if (row === jump || !(m.full || m.rows).includes(jump)) return confirm ? stop() : sheetClose();
-    if (!m.rows.includes(jump)) m.rows = m.full;   // a single-row sheet grows to the full one
-    m.row = m.rows.indexOf(jump); return say("");
-  }
-  // date letters, from any row: the value is set live, the row selection stays
-  const di = SHEET_DUE().findIndex(x => x[2] === k);
-  if (di >= 0) {
-    if (confirm || !m.due.length) return say(confirm ? "Only the time here · Return marks done" : "No date to set here");
-    return sheetSet("due", di);
-  }
-  // o and x: add a link, remove the selected one, from any row (a single-row
-  // sheet grows so the Links row shows what happened)
-  if ((k === "o" || k === "x") && !confirm) {
-    if (!m.rows.includes("links")) { if (!m.full) return; m.rows = m.full; m.row = m.rows.indexOf(row); }
-    return k === "o" ? sheetAddLink() : sheetRemoveLink();
-  }
-  const dir = k === "j" || k === "ArrowDown" ? 1 : k === "k" || k === "ArrowUp" ? -1 : 0;
-  if (dir) {
-    if (m.full && m.rows.length < m.full.length) { m.rows = m.full; m.row = m.rows.indexOf(row); }   // expand
-    m.row = Math.max(0, Math.min(m.rows.length - 1, m.row + dir)); return say("");
-  }
-  const opts = sheetOpts(row);
-  // digits pick the time by position (0 none/skip, 1 15m … 6 1d); shifted: all the rest
-  const dg = /^[0-9]$/.test(k) ? +k : /^⇧[0-9]$/.test(k) ? +k[1] : -1;
-  if (dg >= 0 && (m.full || m.rows).includes("time")) {
-    if (multi) return say("Several tasks: s logs their time one by one");
-    const to = SHEET_TIME(m.then)[dg]; if (!to) return;
-    if (m.run) return runApply(to[1], dg >= 0 && k[0] === "⇧");
-    if (confirm) { closeMenu(); return markDone(m.time.map(byId).filter(Boolean), to[1]); }
-    return sheetSet("time", dg);   // live; the row selection stays where it is
-  }
-  if (multi && row === "time" && (k === "h" || k === "l" || k === "ArrowLeft" || k === "ArrowRight")) return say("Several tasks: s (or Return here) logs their time one by one");
-  if (k === "h" || k === "ArrowLeft" || k === "l" || k === "ArrowRight") {
-    const dir = k === "h" || k === "ArrowLeft" ? -1 : 1;
-    const i = m.idx[row] < 0 ? 0 : Math.max(0, Math.min(opts.length - 1, m.idx[row] + dir));
-    return row === "links" ? (m.idx.links = i, say("")) : sheetSet(row, i);
-  }
-  if (k === "Enter") {
-    if (m.run) { const o = opts[m.idx.time]; return runApply(o ? o[1] : null, shift); }
-    if (confirm) { const o = opts[m.idx.time]; closeMenu(); return markDone(m.time.map(byId).filter(Boolean), o ? o[1] : null); }
-    if (row !== "links") return sheetClose();
-    const o = opts[m.idx.links];
-    if (!o) return sheetClose();
-    if (o[1] === "add") return sheetAddLink();
-    sheetClose(); return openLink(o[1]);
-  }
-  if (row === "links" && k === "d") { if (dd) return sheetRemoveLink(); m.d = true; return say("d: dd (or x) removes the selected link"); }
-  if (k.length === 1) say(`${k}: not in the sheet · j k rows · h l values · Esc or Return close, keeping them`);
-}
-// h l, a date letter or a digit: the selection is the value. In the x flow
-// nothing is set yet; Return decides.
-function sheetSet(row, i) {
-  const m = S.menu, o = sheetOpts(row)[i]; if (!o) return;
-  m.idx[row] = i;
-  if (m.then === "done") return say("");
-  m.pend[row] = o[1];
-  say(row === "due" ? `Due: ${o[1] ? dueLabel(o[1]) : "no date"} · sent when the sheet closes` : `Time: ${o[1] == null ? "none" : spentLabel(o[1])}`);
-}
-// The value a task shows while the sheet is open: the sheet's, else its own.
-function sheetPend(row) { const m = S.menu; return m && m.type === "sheet" && m.then !== "done" && m.pend[row] !== undefined ? m : null; }
-function dueShown(t) { const m = sheetPend("due"); return m && m.due.includes(t.id) ? m.pend.due : t.due; }
-function spentShown(t) {
-  const m = sheetPend("time"); if (!m) return t.spent;
-  return m.time.includes(t.id) ? m.pend.time : t.spent;
-}
-// Esc or Return: close, writing what was set as ONE undo step; a new date sends
-// the tasks (the view stays, the focus moves on, as with tm).
-function sheetClose() {
-  const m = S.menu; closeMenu();
-  const dts = m.due.map(byId).filter(Boolean), tts = m.time.map(byId).filter(Boolean), p = m.pend;
-  const dueCh = p.due !== undefined && dts.some(t => t.due !== p.due);
-  const timeCh = p.time !== undefined && tts.some(t => t.spent !== p.time);
-  if (!dueCh && !timeCh) return say("");
-  if (dueCh) S.last = x => setDue(tasksOf(x), p.due);
-  mutate(() => {
-    if (dueCh) dateTasks(dts, p.due);
-    if (timeCh) tts.forEach(t => { t.spent = p.time; });
-  });
-  const n = dts.length > 1 ? ` · ${plural(dts.length, "task")}` : "";
-  say([dueCh ? `Due: ${p.due ? dueLabel(p.due) : "no date"}${n}` : "", timeCh ? `time: ${p.time == null ? "none" : spentLabel(p.time)}` : ""].filter(Boolean).join(" · ") + " · u undoes both");
-}
-function sheetAddLink() {
-  const t = byId(S.menu.linkHost);
-  if (!t || isGroup(t)) return say("Add links on a task");
-  if (!S.menu.rows.includes("links") && S.menu.full) S.menu.rows = S.menu.full;
-  S.menu.row = S.menu.rows.indexOf("links");
-  S.mode = "insert"; S.input = { kind: "link", id: t.id, value: "", clip: freshClip(), sheet: true };
-  say("Paste a URL or ticket · Return adds · Esc leaves");
-}
-function sheetRemoveLink() {
-  const m = S.menu, l = m.links[m.idx.links]; if (!l) return say("No link to remove");
-  const t = byId(l.id), at = m.idx.links;
-  mutate(() => { t.links = t.links.filter(u => u !== l.url); }, `Link removed: ${l.label.split(" · ")[0]} · u to undo`);
-  const msg = S.msg; openSheet("links", { link: at }); S.msg = msg;
-}
-
 // ---------- text inputs
 function startInsert(t, how, isNew) { S.focus = t.id; S.mode = "insert"; S.input = { kind: "title", id: t.id, value: how === "replace" ? "" : t.title, caret: how, isNew }; }
 function commitInput(viaEsc) {
   const inp = S.input; if (!inp) return;
   S.input = null; S.mode = "normal";
   if (inp.kind === "title") {
-    const t = byId(inp.id), v = inp.value.trim();
+    // a new task with a clipboard pill: an empty field takes the link's title; the
+    // link is attached either way (part of the same undo step as the new task)
+    const t = byId(inp.id), clip = inp.isNew ? inp.clip : null, v = inp.value.trim() || (clip ? clip.task : "");
     if (!v && inp.isNew) { restore(S.undo.pop()); return say(inp.isNew === "convert" ? "Empty task discarded · a plain task again" : "Empty task discarded"); }
     const changed = v && v !== t.title;
     if (changed) { if (!inp.isNew) S.undo.push(snapshot()); t.title = v; }
-    say(inp.isNew ? "Added" : changed ? "Edited" : "");
+    if (clip) { t.links.push(clip.url); spendClip(); }
+    say(inp.isNew ? (clip ? "Added + link" : "Added") : changed ? "Edited" : "");
   } else if (inp.kind === "filter") {
     S.filter = viaEsc ? "" : inp.value.trim();
     say(S.filter ? `Filter: ${S.filter} · Esc clears` : "");
@@ -1089,8 +909,7 @@ function commitInput(viaEsc) {
     if (url && t) mutate(() => t.links.push(url), `Link added: ${linkLabel(url)}`);
     if (url && t && !inp.value.trim() && inp.clip) spendClip();
     const msg = S.msg; S.focus = inp.id;
-    if (inp.sheet) openSheet("links", { link: url ? linksOf(t).findIndex(l => l.url === url && l.id === t.id) : 0 });
-    else followLink(url ? t.links.length - 1 : 0);
+    followLink(url ? t.links.length - 1 : 0);
     if (url) S.msg = msg;
   }
 }
@@ -1232,12 +1051,14 @@ function onKey(e) {
   if (S.pending) {
     const sq = S.pending + k; S.pending = "";
     if (sq === "gg") { const l = nav(); if (l.length) setFocus(l[0]); }
-    else if (sq === "gx") sheetOn() ? openSheet("links", { only: true }) : followLink();
+    else if (sq === "gx") followLink();
     else if (sq === "dd") remove(cols()[S.col].done ? targets().flatMap(t => isGroup(t) && !groupDone(t) ? kids(t.id).filter(k => !isOpen(k)) : [t]) : targets());
     else if (sq === "cc") { const t = byId(S.focus); if (t) startInsert(t, "replace"); }
     else if (sq === ">>") send(tasksOf(targets()), 1);
     else if (sq === "<<") send(tasksOf(targets()), -1);
     else if (sq === "==") setDue(tasksOf(targets()), TODAY);
+    else if (sq[0] === "t" && sq[1] in DUE_KEYS()) setDue(tasksOf(targets()), DUE_KEYS()[sq[1]]);
+    else if (sq[0] === "t") say("t + a letter: tt today · tm tomorrow · tw end of week · tn next week · t- no date");
     else say(`Unknown: ${sq}`);
     return render();
   }
@@ -1254,28 +1075,20 @@ function onKey(e) {
     case k === "M": goCol(1); break;
     case k === "0": goCol(0); break;
     case k === "$": goCol(lastCol()); break;
-    case ["g", "d", "c", ">", "<", "="].includes(k): S.pending = k; break;
+    case ["g", "d", "c", ">", "<", "=", "t"].includes(k): S.pending = k; break;
     case k === "Tab": if (pillMode()) pendStart(e.shiftKey ? -1 : 1); else send(tasksOf(targets()), e.shiftKey ? -1 : 1); break;
     case k === "+" || k === "-": shift(tasksOf(targets()), k === "-" ? -1 : 1); break;
     case k === ".": if (S.last) S.last(targets()); else say("Nothing to repeat"); break;
     case k === " ": toggleMark(t); break;
     case k === "x": toggleDone(tasksOf(targets())); break;
-    case k === "s" && sheetOn(): openSheet("time", { only: true }); break;
-    case k === "s": {
-      const ts = tasksOf(targets()).filter(x => !isGroup(x));
-      if (!ts.length) say("Nothing here to log time on"); else openMenu("time", ts.map(x => x.id), "log");
-      break;
-    }
-    case k === "t" && sheetOn(): openSheet("due", { only: true }); break;
-    case k === "t": openMenu("due", tasksOf(targets()).map(x => x.id)); break;
-    case k === "f": sheetOn() ? openSheet("links", { only: true }) : followLink(); break;
+    case k === "f": followLink(); break;
     case k === "u": undo(); break;
     case k === "H" || k === "L": moveSide(k === "L" ? 1 : -1); break;
     case k === "J" || k === "K": moveUpDown(k === "J" ? 1 : -1); break;
-    case k === "o" || k === "O": newItem(t, r, k === "o"); break;
+    case k === "o" || k === "O": newItem(t, r, k === "O"); break;   // o: a task of its own below · O: a task in the group
     case k === "i" || k === "A": if (t) startInsert(t, k === "i" ? "start" : "end"); break;
     case k === "Enter":
-      if (r && r.more) openMore(r); else if (sheetOn()) openSheet("links"); else followLink();
+      if (r && r.more) openMore(r); else say("Return: not mapped yet");
       break;
     case k === "/": S.mode = "filter"; S.input = { kind: "filter", value: S.filter }; break;
     case k === "Escape":
@@ -1303,7 +1116,7 @@ function newItem(t, r, inGroup) {
     if (!inGroup) {
       nt = item("", due);
       const top = t ? (t.parent ? byId(t.parent) : t) : null;
-      S.items.splice(top ? S.items.indexOf(top) : S.items.length, 0, nt);
+      S.items.splice(top ? S.items.indexOf(top) + 1 : S.items.length, 0, nt);   // below the task (or its whole group)
     } else if (host) {
       nt = item("", due, { parent: host.id });
       // below the focused task; on the heading: first; on "+N": last
@@ -1323,6 +1136,7 @@ function newItem(t, r, inGroup) {
   if (c.done) S.col = 1;
   setFocus({ id: nt.id, g });
   startInsert(nt, "end", how);
+  S.input.clip = freshClip();   // a clipboard link is offered as a pill, as in capture
 }
 
 // ---------- rendering
@@ -1356,18 +1170,19 @@ function rowHtml(r, live) {
   let meta;
   if (head) {
     // a group heading: progress and the time logged across its tasks, no date, no checkbox
-    const ks = kids(t.id), n = ks.filter(k => r.g !== "done" || !isOpen(k)).reduce((a, k) => a + (spentShown(k) || 0), 0);
+    const ks = kids(t.id), n = ks.filter(k => r.g !== "done" || !isOpen(k)).reduce((a, k) => a + (k.spent || 0), 0);
     meta = `${pend ? datePillHtml(t) : ""}<span class="prog">${ks.filter(k => !isOpen(k)).length}/${ks.length}</span>${n ? `<span class="spent">${spentLabel(n)}</span>` : ""}`;
   } else {
-    const d = dueShown(t), sp = spentShown(t);
+    const d = t.due, sp = t.spent;
     const due = d && r.g !== "done" ? `<span class="due ${d < TODAY && isOpen(t) ? "over" : d > TODAY && t.parent ? "later" : ""}">${dueLabel(d)}</span>` : "";
     const spent = sp != null ? `<span class="spent">${spentLabel(sp)}</span>` : "";
     const links = t.links.length ? `<span title="links">↗${t.links.length > 1 ? t.links.length : ""}</span>` : "";
     meta = `${links}${spent}${pend ? datePillHtml(t) : due}`;   // pending: the pill stands in for the date
   }
-  const title = editing ? fieldHtml(head ? "Group name" : t.parent ? "New task in the group" : "New open point") : fmt(t.title || "");
+  const clip = editing && S.input.clip;
+  const title = editing ? pillHtml(clip) + fieldHtml(clip ? clip.ph || clip.task : head ? "Group name" : t.parent ? "New task in the group" : "New open point") : fmt(t.title || "");
   const mark = head ? (marked && S.set.marks === "dot" ? "●" : "") : !isOpen(t) ? "✓" : marked && S.set.marks === "dot" ? "●" : S.set.marks === "lift" ? "" : "○";  // lifted: open tasks need no glyph
-  return `<div class="${cls}" data-id="${t.id}" data-g="${r.g}"><div class="mark">${mark}</div><div class="ttl">${title}</div><div class="meta">${meta}</div></div>`;
+  return `<div class="${cls}" data-id="${t.id}" data-g="${r.g}"><div class="mark">${mark}</div><div class="ttl ${clip ? "withpill" : ""}">${title}</div><div class="meta">${meta}</div></div>`;
 }
 // Tab's date pill: where the task will go; with the timer, a bar drains inside it
 // (a negative delay keeps it in step across re-renders)
@@ -1435,48 +1250,31 @@ function boardHtml() {
 function stripHtml() {
   const t = byId(S.focus);
   if (isGroup(t)) {
-    const ks = kids(t.id), n = ks.reduce((a, k) => a + (spentShown(k) || 0), 0);
+    const ks = kids(t.id), n = ks.reduce((a, k) => a + (k.spent || 0), 0);
     return `<div class="dstrip"><span class="dn">Group · ${ks.filter(k => !isOpen(k)).length} of ${plural(ks.length, "task")} done</span>${alsoHtml()}${n ? `<span class="ds">${spentLabel(n)} logged</span>` : ""}</div>`;
   }
   if (!t) return `<div class="dstrip"><span class="dn none">${isMore(S.focus) ? "Return shows these tasks here" : ""}</span></div>`;
   const lk = t.links.length ? `<span class="dl">↗ ${t.links.length > 1 ? t.links.length + " · " : ""}${esc(linkLabel(t.links[0]))}<b>f</b></span>` : "";
-  const spv = spentShown(t), sp = spv != null ? `<span class="ds">${spentLabel(spv)} logged</span>` : "";
+  const spv = t.spent, sp = spv != null ? `<span class="ds">${spentLabel(spv)} logged</span>` : "";
   return `<div class="dstrip">${lk}${alsoHtml()}${sp}</div>`;
 }
 const alsoHtml = () => { const a = groupElsewhere(); return a.length ? `<span class="da">also: ${esc(a.join(", "))}</span>` : ""; };
-function sheetHtml() {
-  const m = S.menu, adding = !!(S.input && S.input.kind === "link");
-  const nd = m.due.length, nt = m.time.length;
-  const head = m.run ? runHead(m) : m.then === "done" ? "Done · time spent" : nd > 1 ? `${nd} tasks` : "";
-  const name = { due: "Due", time: "Time", links: "Links" };
-  const rows = m.rows.map((row, ri) => {
-    const on = ri === m.row && !adding, cur = row === "links" ? undefined : sheetCur(row);
-    const opts = sheetOpts(row);
-    let body = opts.map((o, i) => {
-      if (o[1] === "add" && adding) return "";
-      const sel = on && i === m.idx[row], val = row !== "links" && i === m.idx[row];
-      const isCur = row !== "links" && cur !== undefined && (row === "due" || cur != null) && o[1] === cur;
-      const key = row === "time" ? String(i) : row === "due" ? o[2] : "";
-      return `<span class="so ${sel ? "sel" : ""} ${val ? "val" : ""} ${isCur ? "cur" : ""} ${o[1] === "add" ? "add" : ""}">${row === "links" && o[1] !== "add" ? "↗ " : ""}${esc(o[0])}${key ? `<kbd>${key}</kbd>` : ""}</span>`;
-    }).join("");
-    if (row === "links" && !m.links.length && !adding && isGroup(byId(m.linkHost))) body = `<span class="so none">No links in this group</span>` + body;
-    if (row === "links" && adding) body += `<span class="mi add">${pillHtml(S.input.clip)}${fieldHtml(S.input.clip ? S.input.clip.title ? `${S.input.clip.label}: ${S.input.clip.title}` : S.input.clip.ph || S.input.clip.label : "Paste a URL or ticket")}</span>`;
-    if (row === "time" && !nt) body = `<span class="so none">Nothing open here</span>`;
-    if (row === "time" && nt > 1 && !m.run && m.then !== "done") body = `<span class="so none">${nt} tasks · s logs them one by one</span>`;
-    return `<div class="srow ${on ? "on" : ""}"><span class="sl">${name[row]}</span><span class="sopts">${body}</span></div>`;
-  }).join("");
-  return `<div class="menu ${S.view === "list" ? "inline" : "glass"} sheet" data-block="menu">${head ? `<div class="mh">${head}</div>` : ""}${rows}</div>`;
-}
 // "Done · 2/3 · Ask Lea for a slot"
-const runHead = m => `${m.run.then === "done" ? "Done" : "Time"} · ${m.run.i + 1}/${m.run.n} · ${esc((runCur() || {}).title || "")}`;
+const runHead = m => `Done · ${m.run.i + 1}/${m.run.n} · ${esc((runCur() || {}).title || "")}`;
+const TIME_SHORT = ["skip", "15m", "30m", "1h", "2h", "½d", "1d"];
+// The two inline menus, in the chosen style: a vertical list, or pills side by side.
+// Pills underline the current value (the time already logged on the task asked about).
 function menuHtml() {
   if (!S.menu) return "";
-  if (S.menu.type === "sheet") return sheetHtml();
-  const n = S.menu.ids.length, m = S.menu, adding = !!(S.input && S.input.kind === "link");
-  const head = m.run ? runHead(m) : m.type === "due" ? "Due" : m.type === "links" ? "Links" : m.then === "done" ? "Done · time spent" : "Time spent";
-  const many = n > 1 && !m.run ? ` · ${n} tasks` : "";
-  return `<div class="menu ${S.view === "list" ? "inline" : "glass"}" data-block="menu"><div class="mh">${head}${many}</div>` +
-    menuOpts().map((o, i) => adding && o[1] === "add" ? "" : `<div class="mi ${o[1] === "add" ? "addopt" : ""} ${i === S.menu.index && !adding ? "on" : ""}">${o[0]}<span>${S.menu.type === "due" && o[1] ? dueLabel(o[1]) + " · " : ""}${o[2] ? `<kbd>${o[2]}</kbd>` : m.type === "time" ? `<kbd>${i}</kbd>` : i + 1}</span></div>`).join("") +
+  const m = S.menu, adding = !!(S.input && S.input.kind === "link"), pills = S.set.mstyle === "pills";
+  const head = m.run ? runHead(m) : m.type === "links" ? "Links" : "Done · time spent";
+  const asked = m.type === "time" ? (m.run ? runCur() : byId(m.ids[0])) : null, cur = asked && asked.spent != null ? asked.spent : undefined;
+  const keyOf = (o, i) => o[2] || (m.type === "time" ? String(i) : "");
+  const opts = menuOpts().map((o, i) => [o, i]).filter(([o]) => !(adding && o[1] === "add"));
+  const body = pills
+    ? `<div class="mpills">${opts.map(([o, i]) => `<span class="so ${i === m.index && !adding ? "sel" : ""} ${cur !== undefined && o[1] === cur ? "cur" : ""} ${o[1] === "add" ? "add" : ""}">${m.type === "links" && o[1] !== "add" ? "↗ " : ""}${esc(m.type === "time" ? TIME_SHORT[i] : o[0])}<kbd>${keyOf(o, i)}</kbd></span>`).join("")}</div>`
+    : opts.map(([o, i]) => `<div class="mi ${o[1] === "add" ? "addopt" : ""} ${i === m.index && !adding ? "on" : ""}">${o[0]}<span><kbd>${keyOf(o, i)}</kbd></span></div>`).join("");
+  return `<div class="menu ${S.view === "list" ? "inline" : "glass"}" data-block="menu"><div class="mh">${head}</div>` + body +
     (m.type === "links" && !m.links.length && !adding && isGroup(byId(m.ids[0])) ? `<div class="mi none">No links in this group</div>` : "") +
     (adding ? `<div class="mi add">${pillHtml(S.input.clip)}${fieldHtml(S.input.clip ? S.input.clip.title ? `${S.input.clip.label}: ${S.input.clip.title}` : S.input.clip.ph || S.input.clip.label : "Paste a URL or ticket")}</div>` : "") +
     (m.type === "links" && !adding ? `<div class="mhint">Return opens · o or + add adds · x removes</div>` : "") + `</div>`;
@@ -1726,32 +1524,26 @@ function renderKeys() {
     ["Move"], ["j k", "rows: headings, tasks, “+N” lines"], ["gg G", "top, bottom of the column"],
     ["h l", S.set.moving === "stack" ? "previous / next column: Done, Now, Tomorrow, Rest of week, Later, No date" : "previous / next column: Done, Now, Upcoming"],
     ["M", "back to Now"], ["0 $", "first column (Done) / last column"],
-    ["Return", "the links menu (as f) · on a “+N” line: show those tasks here"],
+    ["Return", "not mapped yet · on a “+N” line: show those tasks here"],
     ["Mark"], ["Space", "mark / unmark (a heading: the whole group); marks stay while you move"],
     ["Send (marked tasks, else the focused one); you stay put"],
     [">> <<", "one step later / earlier: Done, Now, Tomorrow, Rest of week, Later, No date"], ["Tab ⇧Tab", S.set.tab === "send" ? "the same as >> <<" : `without marks: a date pill (→ tomorrow), Tab Tab steps it on, ⇧Tab back · the next key sends it${S.set.tab === "timer" ? ", or 1 s after the last Tab" : ""} · Esc cancels · with marks: as >> <<`],
-    ["t", "due menu, or straight away: tt today, tm tomorrow, tw end of week, tn next week, t- no date"],
+    ["t + letter", "the date directly, no menu: tt today, tm tomorrow, tw end of week, tn next week, t- no date"],
     ["==", "today"], ["+ -", "date one step later / earlier (also ^a ^x)"], [".", "repeat the last send"],
     ["Act (marked tasks, else the focused one)"],
     ["x", "done, asks the time spent · several (marks, a heading): one by one, Return each, ⇧Return all the rest, Esc stops · on done: reopen (in Done, a heading: its done tasks)"],
-    ["dd", "delete (a heading: the group with its tasks)"], ["s", "log time spent (per task)"],
+    ["dd", "delete (a heading: the group with its tasks)"],
     ["Move (marked tasks, else the focused one); you go along"],
     ["H L", "a column earlier / later (into Done: done · out of Done: reopened for today)"],
     ["J K", S.set.moving !== "stack" ? "down / up in the order (one task); in Upcoming across the group headings, which changes the date" : "down / up in the order (one task at a time)"],
-    ["Edit"], ["o", "new task in the group (on a task of its own: makes it a group of two)"], ["O", "new task of its own, above"],
+    ["Edit"], ["o", "new task of its own, below (below the whole group, if inside one)"], ["O", "new task in the group (on a task of its own: makes it a group of two)"],
+    ["o O + link", "a clipboard link is offered as a pill: Return on empty takes its title, typed text keeps the link, ⌫ drops it"],
     ["i A cc", "edit title (on a heading: the group's name)"], ["u ^r", "undo, redo"],
-    ["Links"], ["f gx Return", "the links menu below the task (also without links)"], ["Return / letter", "open the selected link / that link"], ["+ add  o", "add a link: select + add and Return, or o from anywhere in the menu (Return on empty: the clipboard link)"], ["x dd", "remove the selected link"],
+    ["Links"], ["f gx", "the links menu below the task (also without links) · f again closes it"], ["Return / letter", "open the selected link / that link"], ["+ add  o", "add a link: select + add and Return, or o from anywhere in the menu (Return on empty: the clipboard link)"], ["x dd", "remove the selected link"],
     ["Other"], ["/", "filter live"],
     ["Esc", "clear the filter · clear marks · close"], [",", "keyboard to the switches (back where you left)"],
-    ...(sheetOn() ? [
-      ["The sheet (Menus: One sheet)"], ["Return", "open it below the task: Links, Due, Time (on Links)"], ["t s f", "only the Due / Time / Links row · s f again close it"],
-      ["j k", "row: Links, Due, Time (a single row grows to all three)"], ["h l", "Due / Time: change the value directly · Links: pick a link"], ["0–6", "the time: 0 none, 1 15m, 2 30m, 3 1h, 4 2h, 5 ½d, 6 1d"],
-      ["Esc Return", "close and keep (a new date sends the task) · u undoes the whole session"], ["Return", "on Links: open the selected link (+ add: add one)"],
-      ["t m w n -", "from any row: today, tomorrow, end of week, next week, no date (live; so t m = tomorrow)"], ["o x", "from any row: add a link · remove the selected one (dd too, on Links)"],
-      ["x", "the Time row only, a confirm: h l or 0–6 pick, Return marks done (0 skip: no time), Esc cancels"],
-      ["several", "x or s on marks / a heading: one task at a time · Return or a digit: this one · ⇧Return ⇧digit: all the rest · Esc stops (u undoes the run)"],
-    ] : [["Menus"], ["j k 1–9", "choose"], ["0–6", "time menu: 0 none/skip, 1 15m … 6 1d"], ["letters", "due menu: t m w n - · links: a s g …"], ["Return l", "set"], ["Esc h", "cancel"],
-      ["several", "x or s on marks / a heading: one task at a time · Return or a digit: this one · ⇧Return ⇧digit: all the rest · Esc stops (u undoes the run)"]]),
+    ["Menus (links, and the time on done)"], ["j k h l", "choose: either pair, in either style (list or pills)"], ["0–6", "time: 0 skip, 1 15m, 2 30m, 3 1h, 4 2h, 5 ½d, 6 1d"], ["letters", "links: a s g …"], ["Return", "pick"], ["Esc", "cancel"],
+    ["several", "x on marks / a heading: one task at a time · Return or a digit: this one · ⇧Return ⇧digit: all the rest · Esc stops (u undoes the run)"],
     ["Text fields"], ["Esc (empty)", "leave at once: a new task is dropped, a title stays as it was"], ["Esc", "with text: normal mode in the field (h l move, i a type again)"], ["Esc Esc", "leave and save (capture: discard)"], ["Return", "save, from either mode"],
     ["Capture"], ["Tab", "cycle due"], ["Return", "save and close (empty field + clipboard link: the placeholder becomes the task)"], ["⌃Return", "save and open the list on it (stands in for caps+Return)"], ["⌫", "on an empty field: drop the clipboard link (the pill)"], ["Esc", "discard (with text: Esc Esc)"],
   ];
