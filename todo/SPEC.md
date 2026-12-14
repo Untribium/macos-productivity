@@ -119,9 +119,10 @@ disagree, this spec wins.
     week is Tomorrow or over)
   - Next week → next week's Friday
   - Later → **no date** (the date is cleared)
-- **TM-9** Dated tasks in Later move up on their own as their week arrives
-  (TM-8); undated tasks never do. Accepted for now: undated tasks can be
-  forgotten.
+- **TM-9** No key creates a date beyond next week, so in practice Later holds
+  undated tasks, which never move up on their own (accepted for now: they can
+  be forgotten). A date beyond next week, if it ever occurs, shows in Later
+  and moves up as its week arrives (TM-8).
 - **TM-4** An overdue task keeps its date until changed; it is never moved
   automatically.
 - **TM-5** **Overdue rule:** for an overdue task, the first step later is
@@ -244,11 +245,7 @@ disagree, this spec wins.
 - **SND-2** One step along the time groups: Now → Tomorrow → This week →
   Next week → Later, skipping groups that can't receive tasks (TM-3),
   with the overdue rule (TM-5).
-- **SND-3** `>>` / `<<`: send one step later / earlier, at once.
-- **SND-4** `<<` (and Shift+Tab when sending at once) on a task in Now marks
-  it done, with the time question (DONE-1).
-- **SND-5** `Tab` / `Shift+Tab`:
-  - **DECIDE** behaviour. Proposal: the **date pill**:
+- **SND-5** `Tab` / `Shift+Tab`: the **date pill**:
   - Tab doesn't send yet: the target shows a pill instead of its date label
     ("→ tomorrow", "→ Fri", "→ Mon 23 Nov", "→ no date") and a faint accent
     edge; the task stays in place.
@@ -261,18 +258,21 @@ disagree, this spec wins.
     `j`/`k` right after sending count as the move (they don't skip a row).
   - **Return** sends and does nothing else.
   - **Esc** cancels and is consumed.
-  - Alternatives: send at once (like `>>`), or a pill that also sends 1 s
-    after the last Tab (a draining bar in the pill).
+  - No timer: the pill waits for the next key.
 - **SND-6** `t` + letter sets the date directly, no menu:
   `tt` today, `tm` tomorrow, `tw` end of this week (TM-7), `tn` end of
   next week (its Friday), `t-` no date (= Later). `t` followed by any other key shows a hint.
 - **SND-7** `==`: set today.
-- **SND-8** `+` / `-` (also `ctrl+a` / `ctrl+x`): the date one step later /
-  earlier along today, tomorrow, this Friday, next week's Friday, then a
-  week at a time.
-  Only open tasks.
-- **SND-9** `.` repeats the last send (`>>`, `<<`, Tab, `t`+letter, `==`) on
-  the current targets.
+- **SND-9** `.` repeats the last **repeatable** change on the current
+  targets. Repeatable are exactly:
+  - a send: the date pill (as the same number of steps, from wherever each
+    task is), `t`+letter, `==`;
+  - `x` with the time that was picked (marks done without asking; "skip"
+    repeats as skip); a run over several tasks (DONE-3) is not repeatable;
+  - `dd`.
+  Anything else (title edits, `o`/`O`, `HJKL`, marks, links) is not; `.` then
+  says "Nothing to repeat". The app only remembers the last repeatable action
+  and its value.
 - **SND-10** On a group heading, sending applies to the tasks the card shows
   there (GRP-11).
 - **SND-11** Every send is one undo step, however many tasks it moves.
@@ -281,20 +281,23 @@ disagree, this spec wins.
 
 ## 9. Moving tasks (you go along)
 
-- **MOV-1** `H` / `L`: move the targets one column earlier / later; the focus
-  follows the moved task into that column. `L` from Now lands in Upcoming's
-  Tomorrow group; `H` from anywhere in Upcoming lands in Now (due today).
+- **MOV-1** `H` / `L`: move the targets **one time group** earlier / later,
+  along Done ← Now → Tomorrow → This week → Next week → Later (the same steps
+  as the date pill, with TM-3 and the overdue rule TM-5); the focus follows
+  the moved task. Inside Upcoming, `L` moves a task *down* to the next heading
+  ("L = later", not always "right").
 - **MOV-2** `L` from Done reopens the task, due today.
 - **MOV-3** `H` into Done marks the task done (with the time question); the
   view stays.
 - **MOV-4** An overdue task moved into Now becomes due today.
-- **MOV-5** `J` / `K`: move the target down / up in the manual order within
-  its time group (one task at a time; with several marks: "order: one task at
-  a time").
-- **MOV-6** In Upcoming, `J`/`K` at the edge of a time group crosses the
-  heading, which changes the date to that group's (TM-3). Within a group they
-  only reorder. With several marked tasks in Upcoming, `J`/`K` move them group
-  to group.
+- **MOV-5** `J` / `K`: move the target down / up in the manual order
+  **within its time group only**; they stop at the headings and never change a
+  date.
+- **MOV-9** Several marked tasks move with `J`/`K` **only if they are
+  adjacent** (directly next to each other, in the same time group and at the
+  same level: all standalone, or all in the same group card); they then move
+  as one block, one row per press. Otherwise: "order: only adjacent tasks
+  move together".
 - **MOV-7** `J`/`K` on a group heading moves the whole group in the order.
 - **MOV-8** Every move is one undo step.
 
@@ -595,14 +598,12 @@ In order, the first that applies:
 | `h` `l` | previous / next column | NAV-2 |
 | `gg` `G` | first / last row | NAV-4 |
 | `Space` | mark / unmark | MRK-1 |
-| `>>` `<<` | send one step later / earlier | SND-3 |
 | `Tab` `⇧Tab` | date pill (or send) | SND-5 |
 | `t` + `t m w n -` | set the date | SND-6 |
 | `==` | today | SND-7 |
-| `+` `-` `^a` `^x` | date step | SND-8 |
-| `.` | repeat the last send | SND-9 |
-| `H` `L` | move a column, you go along | MOV-1 |
-| `J` `K` | move in the order | MOV-5 |
+| `.` | repeat the last send, `x` or `dd` | SND-9 |
+| `H` `L` | one time group earlier / later, you go along | MOV-1 |
+| `J` `K` | move in the order (within the group) | MOV-5, MOV-9 |
 | `x` | done (asks time) / reopen | DONE-1 |
 | `dd` | delete | DEL-1 |
 | `o` `O` | new task: own, below / in the group | GRP-1–3 |
@@ -617,7 +618,7 @@ In order, the first that applies:
 
 ## 25. Open decisions (all DECIDE points)
 
-- APP-7 how to quit · B-18 width cap · SND-5 Tab behaviour ·
+- APP-7 how to quit · B-18 width cap ·
   UND-4 undo across restarts · CAP-8 Tab and the
   clipboard suggestion · MNU-4 menu style · MOT-6 Reduce Motion · PER-3 file
   format · PER-6 purging · PER-7 how far back Done shows

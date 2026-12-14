@@ -129,13 +129,16 @@ remaining variants are switches there and are listed under Open questions.
 ### Moving and sending
 
 - `hjkl` moves the focus. **`HJKL` moves the task** (or the marked tasks) and
-  you go along: `H`/`L` one column earlier or later, `J`/`K` up or down in the
-  order. Each press is one undo step.
+  you go along: `H`/`L` one time group earlier or later, `J`/`K` up or down in
+  the order within its group (never changing the date; several marked tasks
+  only if adjacent). Each press is one undo step.
 - **Sending** moves a task in time while you stay put; the focus goes to the
-  next task. `Tab`/`Shift+Tab` and `>>`/`<<` one column later or earlier
-  (`.` repeats), `t` plus a letter for a specific day: `tt` today, `tm`
-  tomorrow, `tw` end of week, `tn` next week, `t-` no date. `==` sets today.
-  From an overdue task, the first step later is today.
+  next task. `Tab` shows a date pill ("→ tomorrow"), more Tabs step it, the
+  next key sends it, Esc cancels. `t` plus a letter sets a day directly: `tt`
+  today, `tm` tomorrow, `tw` end of this week, `tn` end of next week, `t-` no
+  date (Later). `==` sets today. From an overdue task, the first step later is
+  today. No key gives a date beyond next week.
+- `.` repeats the last send, `x` with its time, or `dd`.
 
 ### Marks
 
@@ -244,8 +247,6 @@ file in the repo is the source of truth.
 - **Variants still open in the prototype:**
   - menu style: a vertical list or pills side by side (both menus: links and
     the time on done);
-  - Tab in the list: send at once, or a date pill that sends on the next key
-    or after a second (with marks, every marked task shows its own pill);
   - motion speed.
 - **Capture:** should Tab first turn the clipboard suggestion into editable
   text, before it steps the date?
@@ -305,3 +306,6 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **No detail strip** | Everything it showed is on the row (link count, time, date), the group heading (progress, total) or the "+N" line (what is elsewhere, and Return shows it). | A fixed detail area below the board |
 | 2026-12-14 | **Return opens a task's first link directly** (supersedes "always confirmed" from the 2026-11-09 links entry for Return only; `f` keeps its menu) | Opening a link is the most common thing to do with a task, and Return is a deliberate key, so the wrong-link risk is small. | Return unmapped; Return editing the title |
 | 2026-12-14 | **Lifted marks; three fixed columns make `M`, `0`, `$` unnecessary** | Lifted reads best; with three columns, `h`/`l` reach any column in at most two presses. | Dot marks; column-jump keys |
+| 2026-12-14 | **Tab is a date pill, sent on the next key; `>>`/`<<` and `+`/`-` removed** | The pill shows where a task goes before it leaves; `>>` was the same two keys without that, and `+`/`-` duplicated the pill and `t`+letter. Without `+`/`-` no key gives a date beyond next week: fine for now, revisit when needed. | Sending at once with Tab; a timer on the pill; `>>`/`<<`; date steps beyond next week |
+| 2026-12-14 | **`H`/`L` = one time group, `J`/`K` = order only** (supersedes `J`/`K` crossing headings in Upcoming) | One meaning per key pair: "later/earlier" and "up/down in the list"; reordering never changes a date by accident. Adjacent marked tasks move together as a block. | `J`/`K` changing dates; `H`/`L` as plain column moves; non-adjacent tasks moving together |
+| 2026-12-14 | **`.` repeats sends, `x` with its time, and `dd`** | vim's repeat, kept to actions that are one complete step with a clear "same again"; the app remembers only the last one and its value. | Repeating edits, new tasks, moves, marks or link changes |
