@@ -174,12 +174,6 @@ disagree, this spec wins.
 - **B-12** Done tasks: struck through, muted; they show only in Done.
 - **B-13** No row ever changes height because of focus; there is no expanded
   detail on the focused row.
-- **B-14** **Detail strip** (fixed height, above the status line), for the
-  focused row:
-  - task: links (count + first link's short label + "`f`"), time spent;
-  - group heading: "Group · N of M tasks done", where else it shows
-    ("also: Tomorrow, Fri"), total time;
-  - nothing to show: empty, same height.
 - **B-15** **Status line** (bottom): the mode (NORMAL, INSERT, MENU,
   FILTER), a pending key prefix (`d`, `t`, `g`, `>` …), the marked count
   ("2 marked"), the last message, and "N open · Xm logged today".
@@ -341,7 +335,7 @@ disagree, this spec wins.
   group whose tasks are all done shows only in Done.
 - **GRP-10** Focus on a heading or a task in a group lights the same group's
   cards elsewhere: a faint accent outline and tint, no lift, full strength in
-  faded columns. The detail strip lists where ("also: Tomorrow, Fri").
+  faded columns. What is elsewhere is summed up by the "+N" line (GRP-7).
 - **GRP-11** A heading stands for the tasks its card shows there: `x`,
   sending, moving and `Space` act on those. In Done, it stands for its done
   tasks.

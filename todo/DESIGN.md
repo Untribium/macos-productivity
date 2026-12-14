@@ -121,9 +121,8 @@ remaining variants are switches there and are listed under Open questions.
   faded. A marked task keeps full strength in a faded column.
 - **Each task is its own card** (each group one card with its tasks), with no
   window behind the column.
-- **A detail strip** above the status line shows the focused task's links and
-  time; its height never changes, so nothing in the board jumps. The focused
-  row never grows.
+- **The focused row never grows,** so nothing in the board jumps. There is no
+  detail area: the row shows links, time and date, and `f` the links.
 - **Order:** manual within a day (`J`/`K`). Overdue tasks start on top but are
   not pinned.
 
@@ -161,7 +160,7 @@ remaining variants are switches there and are listed under Open questions.
   with only that day's tasks and a small line for the rest (`→ 2 later ·
   ✓ 1 done`; Return unfolds it). This includes Done.
 - Focus on a group or one of its tasks lights the same group elsewhere (faint
-  outline), and the detail strip says where ("also: Tomorrow, Fri").
+  outline); the "+N" line says what is elsewhere.
 - A heading stands for its tasks shown there: `x`, sending and moving act on
   those.
 
@@ -305,3 +304,4 @@ Append-only. Each entry: what was decided, why, and what it rules out.
 | 2026-12-14 | **Three fixed columns, Done \| Now \| Upcoming**; no sideways movement | Calmest to read: only the focus moves between columns, the columns stay put. In Upcoming, moving a task up or down across a heading changes its day, so "when" stays visual without horizontal motion. | The stacked carousel; columns sliding sideways |
 | 2026-12-14 | **No vim mode inside text fields** for now; Esc with text saves and leaves (capture: discards) | Keeps text fields simple and standard; the double Esc (first to normal mode, then to leave) felt awkward. Titles are short, and macOS's emacs keys cover quick fixes. | A normal mode inside fields; Esc Esc to leave |
 | 2026-12-14 | **Return accepts, Esc rejects, everywhere** (supersedes "Esc with text saves" from the entry above); losing focus accepts | One rule for every field, pill and menu; being able to throw away an edit is useful, and Esc already cancelled the date pill and menus. Losing focus accepts, because losing a half-typed task to a stray click is worse than keeping it (`u` reverts). | Esc saving text (vim's insert-mode behaviour); losing focus discarding |
+| 2026-12-14 | **No detail strip** | Everything it showed is on the row (link count, time, date), the group heading (progress, total) or the "+N" line (what is elsewhere, and Return shows it). | A fixed detail area below the board |
